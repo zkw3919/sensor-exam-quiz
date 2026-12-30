@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>传感器计算题20题·原理理解与3步秒解宝典</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.65;
+            padding: 16px;
+        }
+        .page-wrap { max-width: 1080px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(135deg, #c2410c 0%, #ea580c 55%, #f59e0b 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 22px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 28px rgba(194, 65, 12, 0.22);
+        }
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .hero h1 { font-size: 21px; margin-bottom: 6px; }
+        .hero p { font-size: 13.5px; opacity: 0.94; }
+        .hero-stat {
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.35);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 8px;
+            z-index: 50;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(8px);
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+        }
+        .tool-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+        .tool-btn {
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1.5px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .tool-btn:hover { border-color: #ea580c; color: #c2410c; }
+        .tool-btn.active { background: #c2410c; border-color: #c2410c; color: #fff; }
+        .tool-btn.print-btn { background: #059669; border-color: #059669; color: #fff; }
+        .search-box {
+            padding: 7px 11px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 13px;
+            width: 200px;
+            outline: none;
+        }
+        .search-box:focus { border-color: #ea580c; }
+
+        /* 单位换算与8大物理模型总表 */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .panel-card {
+            background: #fff;
+            border: 1.5px solid #fed7aa;
+            border-radius: 16px;
+            padding: 16px 18px;
+        }
+        .panel-card h2 {
+            font-size: 15.5px;
+            color: #9a3412;
+            margin-bottom: 10px;
+        }
+        .unit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+        .unit-table th, .unit-table td {
+            border-bottom: 1px solid #f1f5f9;
+            padding: 6px 6px;
+            text-align: left;
+        }
+        .unit-table th { color: #64748b; font-weight: 700; }
+        .unit-table code {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+        }
+        .model-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            font-size: 12.5px;
+        }
+        .model-chip {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 9px;
+            padding: 7px 9px;
+        }
+        .model-chip strong { color: #c2410c; display: block; margin-bottom: 2px; }
+
+        .chapter-banner {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 22px 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #cbd5e1;
+        }
+        .chapter-banner h2 { font-size: 17px; color: #0f172a; }
+        .chapter-banner span { font-size: 12.5px; color: #64748b; }
+
+        .qa-card {
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+            break-inside: avoid;
+        }
+        .qa-card.is-done {
+            border-color: #86efac;
+            background: #fafffb;
+        }
+        .qa-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .qa-title-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .q-badge {
+            background: #ea580c;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+        .star-badge {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .star-3 { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .star-2 { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .tag-badge {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: #ffedd5;
+            color: #9a3412;
+        }
+        .done-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #15803d;
+            cursor: pointer;
+            user-select: none;
+        }
+        .done-check input { width: 16px; height: 16px; cursor: pointer; accent-color: #16a34a; }
+
+        .q-stem {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .intuition-banner {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13.5px;
+            margin-bottom: 12px;
+        }
+        .intuition-banner code {
+            background: #dbeafe;
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+        .col-ans {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #ea580c;
+            border-radius: 11px;
+            padding: 12px 14px;
+        }
+        .col-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #c2410c;
+            margin-bottom: 8px;
+        }
+        .ans-list {
+            padding-left: 18px;
+            font-size: 13.8px;
+            color: #1e293b;
+        }
+        .ans-list li { margin-bottom: 6px; }
+        .ans-list li:last-child { margin-bottom: 0; }
+        .ans-list code {
+            background: #fef08a;
+            color: #0f172a;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        body.blind-mode .ans-list {
+            filter: blur(6px);
+            user-select: none;
+            cursor: pointer;
+            transition: filter 0.15s;
+        }
+        body.blind-mode .col-ans:hover .ans-list,
+        body.blind-mode .col-ans.revealed .ans-list {
+            filter: none;
+        }
+
+        .col-note { display: flex; flex-direction: column; gap: 8px; }
+        .note-box { border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+        .formula-box {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #78350f;
+        }
+        .formula-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 4px;
+        }
+        .formula-pill {
+            display: inline-block;
+            background: #fff;
+            border: 1px solid #f59e0b;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-family: Consolas, monospace;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #92400e;
+        }
+        .pit-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        .note-title { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+        .note-body { line-height: 1.55; }
+
+        @media (max-width: 820px) {
+            body { padding: 10px; }
+            .overview-grid, .two-col { grid-template-columns: 1fr; }
+            .model-list { grid-template-columns: 1fr; }
+            .search-box { width: 100%; }
+        }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .toolbar, .done-check, .back-home-link { display: none !important; }
+            .hero { box-shadow: none; background: #c2410c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .qa-card { box-shadow: none; border-color: #cbd5e1; page-break-inside: avoid; }
+            body.blind-mode .ans-list { filter: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <header class="hero">
+        <div class="hero-top">
+            <div>
+                <div class="back-home-link" style="margin-bottom:8px;">
+                    <a href="index.html?subject=sensor" style="display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#fff;font-size:12px;font-weight:600;text-decoration:none;">← 返回刷题平台</a>
+                </div>
+                <h1>🧮《传感器与检测技术》计算题 20 题 · 原理理解与 3 步秒解宝典</h1>
+                <p>先看蓝框「一句话听懂物理原理」＋ 右栏「必用公式与单位陷阱」，再看左栏「3 步代算」——理解了不用死背！</p>
+            </div>
+            <div class="hero-stat" id="progressStat">已吃透：0 / 20 题</div>
+        </div>
+    </header>
+
+    <div class="toolbar">
+        <div class="tool-group">
+            <button type="button" class="tool-btn active" onclick="setFilter('all', this)">全部 (20)</button>
+            <button type="button" class="tool-btn" onclick="setFilter('high', this)">⭐⭐⭐ 必考重点</button>
+            <button type="button" class="tool-btn" onclick="setFilter('unmastered', this)">只看未吃透</button>
+            <button type="button" class="tool-btn" id="blindBtn" onclick="toggleBlind()">🙈 遮住步骤自己算（看公式提示）</button>
+        </div>
+        <div class="tool-group">
+            <input type="text" class="search-box" id="kwInput" placeholder="搜索题号/公式/关键词..." oninput="applyFilters()" />
+            <button type="button" class="tool-btn print-btn" onclick="window.print()">🖨️ 打印 / 存 PDF</button>
+        </div>
+    </div>
+
+    <section class="overview-grid">
+        <div class="panel-card">
+            <h2>📏 单位换算防扣分速查表（90%算错都在这里）</h2>
+            <table class="unit-table">
+                <thead>
+                    <tr><th>题目常见单位</th><th>国际单位</th><th>考场速算技巧</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>1 με</code>（微应变）</td><td><code>10⁻⁶</code></td><td><code>1000 με = 10⁻³</code></td></tr>
+                    <tr><td><code>1 mm</code> / <code>mm²</code></td><td><code>10⁻³ m</code> / <code>10⁻⁶ m²</code></td><td>先化米再代 ε0/μ0</td></tr>
+                    <tr><td><code>1 pF</code> / <code>1 pC</code></td><td><code>10⁻¹² F</code> / <code>10⁻¹² C</code></td><td><b><code>pC ÷ pF</code> 直接得 V！</b></td></tr>
+                    <tr><td><code>1 ms</code> / <code>1 MHz</code></td><td><code>10⁻³ s</code> / <code>10⁶ Hz</code></td><td>算完乘 1000 转 mV</td></tr>
+                    <tr><td><code>ε0</code> / <code>μ0</code></td><td><code>8.85×10⁻¹²</code> / <code>4π×10⁻⁷</code></td><td><code>ln2≈0.693, ln10≈2.303</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="panel-card">
+            <h2>🧠 20 道计算题其实只有 8 套物理模型</h2>
+            <div class="model-list">
+                <div class="model-chip"><strong>1. 静态标定 (#1~#2)</strong>斜率=灵敏度，偏差/YFS=误差%</div>
+                <div class="model-chip"><strong>2. 应变电桥 (#3~#6)</strong>先算 Kε，再×E/4(单)、E/2(半)、E(全)</div>
+                <div class="model-chip"><strong>3. 电容与电感 (#7~#10)</strong>C=ε0A/d；L=N²μ0A/(2δ)，差动×2</div>
+                <div class="model-chip"><strong>4. 差动变/涡流 (#11~#12)</strong>Uo=S·U1·x；h=1/√(πfμσ)</div>
+                <div class="model-chip"><strong>5. 压电传感器 (#13~#14)</strong>F=ma→q=dF→U=q/C，并加荷串加压</div>
+                <div class="model-chip"><strong>6. 光电类 (#15~#17)</strong>w=d/θ，x=Nd/4；f=nZ/60；NA=√(n1²−n2²)</div>
+                <div class="model-chip"><strong>7. 霍尔元件 (#18)</strong>KH=RH/d，UH=KH·I·B·cosα</div>
+                <div class="model-chip"><strong>8. 射线/超声 (#19~#20)</strong>I=I0e^(−μd)；测距 s=vΔt/2</div>
+            </div>
+        </div>
+    </section>
+
+    <main id="cardsRoot">
+        
+        <section class="chapter-block" data-chapter="第1章 绪论">
+            <div class="chapter-banner">
+                <h2>第1章 绪论</h2>
+                <span>静态标定与基本指标（#1～#2）</span>
+            </div>
+    
+            <article class="qa-card" id="calc-1" data-star="3" data-num="1">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #01</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型1 · 静态标定三件套</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(1, this.checked)" id="chk-1" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">对某压力传感器在 0～100 kPa 范围内进行静态标定，所得数据如下：<br>输入压力/kPa：0、25、50、75、100；<br>正行程输出/mV：0、10.2、20.5、30.4、40.0；<br>反行程输出/mV：0.2、10.5、20.8、30.9、40.2。<br>试用端点连线法求该传感器的灵敏度、线性度和迟滞。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>画一条从起点连到终点的理想直线（端点连线），看看实际曲线「歪了多少」（线性度）、去和回「差了多少」（迟滞），全部除以满量程输出 YFS 变成百分比！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>第1步 · 算满量程和灵敏度（斜率）</b>：满量程输出 <code>YFS = 40.0 − 0 = 40.0 mV</code>，输入量程 <code>100 kPa</code>；斜率 <code>k = 40.0 / 100 = 0.40 mV/kPa</code>。</li><li><b>第2步 · 找最大直线偏差（线性度）</b>：理想直线是 <code>y = 0.40x</code>，逐点算出正行程实测值与理想值的差：x=0差0；x=25差<code>10.2−10.0=0.2</code>；x=50差<code>20.5−20.0=0.5</code>（最大!）；x=75差<code>0.4</code>；x=100差0。故 <code>γL = 0.5 / 40.0 × 100% = 1.25%</code>。</li><li><b>第3步 · 找正反行程最大差（迟滞）</b>：同一压力下比较正反差值：0.2、0.3、0.3、<code>30.9−30.4=0.5</code>（最大!）、0.2。故 <code>γH = 0.5 / 40.0 × 100% = 1.25%</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">k = YFS / 量程</span><span class="formula-pill">γL = ΔLmax / YFS × 100%</span><span class="formula-pill">γH = max|y正−y反| / YFS × 100%</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">分母一定是「满量程输出 YFS（40 mV）」，不是输入量程（100 kPa）！注意单位统一。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-2" data-star="2" data-num="2">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #02</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">模型1 · 静态指标基础</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(2, this.checked)" id="chk-2" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">某测力传感器的测量范围为 0～500 N，输出电压为 0～50 mV，能分辨的最小输入变化量为 0.5 N。<br>求该传感器的量程、灵敏度和分辨率。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>把区间减一减就是量程；输出跨度除以输入跨度就是灵敏度；能分辨的最小格除以满量程就是分辨率（带%号）。
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>量程</b>：上限 − 下限 = <code>500 − 0 = 500 N</code>。</li><li><b>灵敏度</b>：输出变化 ÷ 输入变化 = <code>(50−0) mV ÷ (500−0) N = 0.1 mV/N</code>。</li><li><b>分辨率</b>：最小分辨输入 ÷ 满量程 × 100% = <code>0.5 / 500 × 100% = 0.1%</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">量程 = 上限 − 下限</span><span class="formula-pill">S = ΔY / ΔX</span><span class="formula-pill">分辨率 = ΔXmin / 满量程 × 100%</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">灵敏度必须带单位（mV/N），分辨率必须带百分号（%）。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第4章 电阻式传感器">
+            <div class="chapter-banner">
+                <h2>第4章 电阻式传感器</h2>
+                <span>应变片与单/半/全桥计算（#3～#6）</span>
+            </div>
+    
+            <article class="qa-card" id="calc-3" data-star="3" data-num="3">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #03</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型2 · 应变电桥 1/2/4 倍</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(3, this.checked)" id="chk-3" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">采用阻值 R = 120 Ω、灵敏系数 K = 2.0 的电阻应变片测量钢试件的应变，电桥电源电压 E = 4 V，测得应变 ε = 1000×10⁻⁶。<br>（1）求应变片电阻变化量 ΔR、单臂电桥的输出电压 Uo 及其非线性误差；<br>（2）若在相邻桥臂接入相同的应变片（一片受拉、一片受压）构成差动半桥，求输出电压 Uo；<br>（3）若四个桥臂均接入应变片（两片受拉、两片受压）构成全桥差动，求输出电压 Uo 和电压灵敏度 Ku。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>记住两层转换：①「力学→电阻」：<code>ΔR/R = Kε</code>；②「电阻→电桥电压」：单臂乘 <code>E/4</code>，半桥乘 <code>E/2</code>，全桥直接乘 <code>E</code>！（相当于灵敏度 1倍 → 2倍 → 4倍）
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>先算核心比值 ΔR/R</b>：<code>ΔR/R = Kε = 2.0 × 1000×10⁻⁶ = 0.002</code>；电阻变化 <code>ΔR = 0.002 × 120 = 0.24 Ω</code>。</li><li><b>（1）单臂电桥</b>：<code>Uo = (E/4)(ΔR/R) = (4/4) × 0.002 = 2 mV</code>；单臂非线性误差 <code>γL ≈ (1/2)(ΔR/R) = 0.001 = 0.1%</code>。</li><li><b>（2）差动半桥（×2）</b>：<code>Uo = (E/2)(ΔR/R) = 2 × 0.002 = 4 mV</code>。</li><li><b>（3）全桥差动（×4）</b>：<code>Uo = E(ΔR/R) = 4 × 0.002 = 8 mV</code>；电压灵敏度 <code>Ku = E·K = 4 × 2.0 = 8 V</code>（即每 1 με 输出 8 μV）。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">ΔR/R = Kε</span><span class="formula-pill">单臂 Uo = (E/4)(ΔR/R)，γL ≈ 0.5(ΔR/R)</span><span class="formula-pill">半桥 Uo = (E/2)(ΔR/R)；全桥 Uo = E(ΔR/R)</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">1000×10⁻⁶ 就是 10⁻³！算完 Uo 是伏特（V），乘以 1000 换成 mV 更不易出错。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-4" data-star="3" data-num="4">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #04</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型2 · 单臂电桥巩固</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(4, this.checked)" id="chk-4" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">用阻值 R = 120 Ω、K = 2.0 的应变片组成单臂电桥，桥压 E = 6 V，试件应变 ε = 800×10⁻⁶。<br>求电阻相对变化量、电桥输出电压和非线性误差。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>跟第3题（1）完全同套路！永远先算 <code>Kε</code>，再乘 <code>E/4</code>，非线性误差就是 <code>Kε</code> 的一半。
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>第1步 · 算相对变化</b>：<code>ΔR/R = Kε = 2.0 × 800×10⁻⁶ = 1.6×10⁻³</code>。</li><li><b>第2步 · 单臂输出电压</b>：<code>Uo = (E/4)(ΔR/R) = (6/4) × 1.6×10⁻³ = 2.4×10⁻³ V = 2.4 mV</code>。</li><li><b>第3步 · 非线性误差</b>：<code>γL ≈ (1/2)(ΔR/R) = 0.8×10⁻³ = 0.08%</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">ΔR/R = Kε</span><span class="formula-pill">单臂 Uo = (E/4)(ΔR/R)</span><span class="formula-pill">γL ≈ (1/2)(ΔR/R)</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">小数换百分数时要乘 100%：0.8×10⁻³ = 0.0008 = 0.08%，别写成 0.8%！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-5" data-star="3" data-num="5">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #05</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型2 · 半桥与温补原理</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(5, this.checked)" id="chk-5" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">用四片 R = 350 Ω、K = 2.1 的应变片组成差动半桥（两片分别受拉、受压），桥压 E = 10 V，应变 ε = 1000×10⁻⁶。<br>求电桥输出电压和电压灵敏度，并说明该接法为何具有温度补偿作用。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>虽然用了 4 片应变片，但题目说「两片受拉、两片受压构成差动半桥」，实质看相邻桥臂一增一减就是半桥公式 <code>E/2</code>！温度让相邻两臂同时变大，相减正好抵消。
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>第1步 · 算 ΔR/R</b>：<code>ΔR/R = Kε = 2.1 × 1000×10⁻⁶ = 2.1×10⁻³</code>。</li><li><b>第2步 · 半桥输出</b>：<code>Uo = (E/2)(ΔR/R) = (10/2) × 2.1×10⁻³ = 10.5 mV</code>。</li><li><b>第3步 · 灵敏度与温补</b>：<code>Ku = Uo/ε = 10.5 mV / 1000 με = 10.5 μV/με</code>（即 <code>EK/2 = 10.5 V</code>）。温度变化使相邻两片电阻增量 ΔRt 相同，在相邻桥臂中一增一减互相抵消。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">差动半桥 Uo = (E/2)(ΔR/R)</span><span class="formula-pill">Ku = EK / 2</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">题目写「半桥」就用 E/2，写「全桥」才用 E，不要被前面“四片”迷惑（每臂可能是两片串联/并联）。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-6" data-star="2" data-num="6">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #06</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">模型2 · 压阻全桥反推</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(6, this.checked)" id="chk-6" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">某压阻式压力传感器采用恒压源 5 V 供电，四个扩散电阻接成全桥，满量程 100 kPa 时输出 100 mV。<br>求（1）传感器的灵敏度；（2）满量程时电阻的相对变化量；（3）若零点输出为 5 mV，折合满量程的百分比误差为多少？</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>已知全桥输出反求电阻变化：全桥没有 1/4 系数，所以电阻相对变化直接等于「输出电压 ÷ 电源电压」！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）灵敏度</b>：满量程输出 ÷ 满量程输入 = <code>100 mV / 100 kPa = 1 mV/kPa</code>。</li><li><b>（2）反推 ΔR/R</b>：因为全桥 <code>Uo = E(ΔR/R)</code>，所以 <code>ΔR/R = Uo / E = 0.1 V / 5 V = 0.02 = 2%</code>。</li><li><b>（3）零点折合误差</b>：<code>5 mV / 100 mV × 100% = 5%</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">S = UFS / PFS</span><span class="formula-pill">全桥 ΔR/R = Uo / E</span><span class="formula-pill">零点误差 = U零 / UFS × 100%</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">100 mV 除以 5 V 时，先统一换成 V（0.1 / 5）或都换成 mV（100 / 5000）！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第5章 电容式传感器">
+            <div class="chapter-banner">
+                <h2>第5章 电容式传感器</h2>
+                <span>变极距、变面积、液位电容（#7～#9）</span>
+            </div>
+    
+            <article class="qa-card" id="calc-7" data-star="3" data-num="7">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #07</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型3 · 电容变极距公式</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(7, this.checked)" id="chk-7" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">一平行极板电容式传感器，极板面积 A = 8×10⁻⁴ m²，初始极距 d0 = 1 mm，极间为空气（ε0 = 8.85×10⁻¹² F/m）。<br>（1）求初始电容量 C0；<br>（2）求单一式变极距型传感器的灵敏度 K 以及 Δd = 0.01 mm 时的电容变化量 ΔC 和非线性误差；<br>（3）若采用差动结构，求此时的电容变化量和灵敏度。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>从平行板电容 <code>C0 = ε0A/d0</code> 出发：极距改变了 <code>Δd/d0</code> 的比例，电容就近似改变同样比例 <code>ΔC ≈ C0·(Δd/d0)</code>！非线性误差恰好也等于这个比例 <code>Δd/d0</code>；改差动后变化量直接 ×2！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）初始电容</b>：<code>C0 = ε0A/d0 = 8.85×10⁻¹² × 8×10⁻⁴ ÷ 1×10⁻³ = 7.08×10⁻¹² F = 7.08 pF</code>。</li><li><b>（2）单一式灵敏度与变化</b>：<code>K = C0/d0 = 7.08 pF/mm</code>；位移比例 <code>Δd/d0 = 0.01/1 = 1%</code>，故 <code>ΔC ≈ 7.08 × 1% = 0.0708 pF</code>，非线性误差 <code>γ ≈ Δd/d0 = 1%</code>。</li><li><b>（3）差动结构（全乘2）</b>：<code>ΔC' = 2ΔC = 0.1416 pF</code>，灵敏度 <code>K' = 2K = 14.16 pF/mm</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">C0 = ε0A / d0（ε0 = 8.85×10⁻¹²）</span><span class="formula-pill">单一式 K=C0/d0，ΔC ≈ C0(Δd/d0)，γ ≈ Δd/d0</span><span class="formula-pill">差动式 ΔC&#x27; = 2ΔC，K&#x27; = 2K</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">记住 1 mm = 10⁻³ m，1 pF = 10⁻¹² F，算完把 10⁻¹² F 直接写成 pF 超方便！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-8" data-star="2" data-num="8">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #08</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">模型3 · 电容变面积（线性）</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(8, this.checked)" id="chk-8" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">一平板形变面积型电容传感器，极板宽度 b = 20 mm，初始有效覆盖长度 L0 = 30 mm，极距 d0 = 1 mm，介质为空气。<br>（1）求初始电容量 C0；（2）求灵敏度；（3）当动极板沿长度方向移动 5 mm 时，求电容变化量。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>极板宽度 b 和间距 d0 都不变，移动长度 ΔL 就相当于面积变化了 b·ΔL，所以电容变化跟移动距离完全成正比，直接用 <code>ΔC = (ε0b/d0)·ΔL</code>！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）初始电容</b>：<code>C0 = ε0·b·L0 / d0 = 8.85×10⁻¹² × 0.02 × 0.03 ÷ 0.001 = 5.31 pF</code>。</li><li><b>（2）灵敏度</b>：把公式里的 L0 拿掉就是灵敏度！<code>S = ε0·b / d0 = 8.85×10⁻¹² × 0.02 ÷ 0.001 = 0.177 pF/mm</code>。</li><li><b>（3）移动 5 mm</b>：<code>ΔC = S · ΔL = 0.177 × 5 = 0.885 pF</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">C0 = ε0·b·L0 / d0</span><span class="formula-pill">S = ε0·b / d0</span><span class="formula-pill">ΔC = S · ΔL（无原理非线性）</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">宽度 b=20mm=0.02m，长度 L0=30mm=0.03m，别忘了把 mm 全部化为 m 再代入！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-9" data-star="2" data-num="9">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #09</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">模型3 · 电容变介质（液位）</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(9, this.checked)" id="chk-9" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">一电容式液位计采用平行极板结构，极板宽 b = 0.1 m，极板间距 d = 5 mm，液体相对介电常数 εr = 2.5，空气近似取 εr = 1。<br>液位由 0 升高到 h = 0.2 m，求（1）电容变化量；（2）该传感器的灵敏度（pF/m）。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>液位升高 h，相当于把高度为 h 的那一段极板里的空气（介电常数 1）换成了液体（介电常数 εr），所以多出来的介电常数就是 <code>(εr − 1)</code>！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>第1步 · 套用增液增量公式</b>：<code>ΔC = (εr − 1)·ε0·b·h / d</code>。</li><li><b>第2步 · 代数计算</b>：<code>ΔC = (2.5 − 1) × 8.85×10⁻¹² × 0.1 × 0.2 ÷ 0.005 = 5.31×10⁻¹¹ F = 53.1 pF</code>。</li><li><b>第3步 · 算灵敏度</b>：把高度 h 除掉就是灵敏度：<code>S = ΔC / h = 53.1 pF / 0.2 m = 265.5 pF/m</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">ΔC = (εr − 1)·ε0·b·h / d</span><span class="formula-pill">S = ΔC / h = (εr − 1)·ε0·b / d</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">一定要乘 (εr − 1) = 1.5，不要直接乘 εr = 2.5（因为本来就有空气 εr=1）！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第6章 电感式传感器">
+            <div class="chapter-banner">
+                <h2>第6章 电感式传感器</h2>
+                <span>自感、差动变压器与涡流深度（#10～#12）</span>
+            </div>
+    
+            <article class="qa-card" id="calc-10" data-star="3" data-num="10">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #10</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型3 · 变气隙自感（类比电容）</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(10, this.checked)" id="chk-10" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">某变气隙型自感传感器线圈匝数 N = 2000，气隙截面积 A = 2×10⁻⁴ m²，初始气隙 δ0 = 1 mm，空气磁导率 μ0 = 4π×10⁻⁷ H/m。<br>（1）求初始电感 L0；（2）求灵敏度 S；（3）当气隙变化 0.01 mm 时，求单一式与差动式的电感变化量。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>变气隙电感跟变极距电容思路完全一样！唯一区别是磁路往返要经过<b>两个气隙</b>（总长度 2δ0），所以公式分母是 <code>2δ0</code>！算完 L0 之后，后面灵敏度和差动×2完全照搬电容！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）初始电感</b>：<code>L0 = N²μ0A / (2δ0) = 2000² × 4π×10⁻⁷ × 2×10⁻⁴ ÷ (2 × 1×10⁻³) ≈ 0.50 H</code>。</li><li><b>（2）灵敏度</b>：<code>S = L0 / δ0 = 0.50 H / 1 mm = 0.50 H/mm</code>。</li><li><b>（3）变化量（单一 vs 差动）</b>：单一式 <code>ΔL ≈ S·Δδ = 0.50 × 0.01 = 0.005 H = 5 mH</code>；差动式 <code>ΔL' = 2 × 5 = 10 mH</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">L0 = N²μ0A / (2δ0)（注意分母有个2！）</span><span class="formula-pill">S = L0 / δ0</span><span class="formula-pill">单一 ΔL ≈ S·Δδ；差动 ΔL&#x27; = 2S·Δδ</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">90% 的同学会漏掉分母的 2（变成 N²μ0A/δ0 算成 1.0 H），记住「磁通一去一回过两次气隙」就不会忘！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-11" data-star="2" data-num="11">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #11</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">模型4 · 差动变压器灵敏度</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(11, this.checked)" id="chk-11" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">某差动变压器的灵敏度为 4 mV/(mm·V)，一次侧激励电压 U1 = 10 V，铁心在零位时存在 5 mV 的零点残余电压。<br>（1）求铁心位移 +2 mm 时的输出（不计残余电压）；（2）考虑残余电压且二者同相时，实际输出为多少？<br>（3）若要求能分辨 0.01 mm 的位移，输出至少应能分辨多少 mV？</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>根本不用死背公式！直接看灵敏度单位 <code>mV/(mm·V)</code>：意思就是「每 mm 位移、每 V 激励电压能输出几 mV」，三者相乘就是输出电压！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）理想输出</b>：<code>Uo = 灵敏度 × U1 × 位移 = 4 × 10 × 2 = 80 mV</code>。</li><li><b>（2）计及零点残余电压</b>：同相就相加 <code>80 + 5 = 85 mV</code>（反相就相减得 75 mV）。</li><li><b>（3）最小分辨输出</b>：<code>4 × 10 × 0.01 = 0.4 mV</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">Uo = S · U1 · x</span><span class="formula-pill">同相实际输出 = Uo + U零</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">记得乘以一次侧激励电压 U1 = 10 V！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-12" data-star="2" data-num="12">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #12</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">模型4 · 电涡流贯穿深度</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(12, this.checked)" id="chk-12" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">用高频反射式电涡流传感器测量铜板的表面位移。已知铜的电导率 σ = 5.8×10⁷ S/m，磁导率 μ ≈ μ0 = 4π×10⁻⁷ H/m。<br>（1）求激励频率 f = 1 MHz 时的涡流贯穿深度；（2）求 f = 100 kHz 时的贯穿深度；（3）说明其工程意义。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>高频交变磁场往金属里钻时会被涡流「挡在表面」，频率 f 越高、金属越良导体（σ/μ越大），钻得越浅！记住公式里全在分母且开根号。
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>核心公式</b>：<code>h = 1 / √(π · f · μ · σ)</code>。</li><li><b>（1）f = 1 MHz = 10⁶ Hz</b>：<code>πfμσ = 3.14 × 10⁶ × 4π×10⁻⁷ × 5.8×10⁷ ≈ 2.29×10⁸</code>，开方取倒数得 <code>h ≈ 6.6×10⁻⁵ m = 66 μm</code>。</li><li><b>（2）f = 100 kHz = 10⁵ Hz</b>：频率降为 1/10，深度增大 √10 ≈ 3.16 倍，得 <code>h ≈ 209 μm</code>。</li><li><b>（3）工程意义</b>：被测铜板厚度需大于 <b>2～3 倍</b>贯穿深度；高频反射测表面/位移，低频透射测厚。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">h = 1 / √(πfμσ)</span><span class="formula-pill">1 MHz = 10⁶ Hz，100 kHz = 10⁵ Hz</span><span class="formula-pill">板厚要求 &gt; 2~3 h</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">频率降低 10 倍，深度不是增 10 倍而是增 √10 ≈ 3.16 倍！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第7章 压电传感器">
+            <div class="chapter-banner">
+                <h2>第7章 压电传感器</h2>
+                <span>加速度力电转换与串并联（#13～#14）</span>
+            </div>
+    
+            <article class="qa-card" id="calc-13" data-star="3" data-num="13">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #13</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型5 · 压电「力→电→压」链</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(13, this.checked)" id="chk-13" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">压电式加速度传感器中质量块质量 m = 0.02 kg，压电片的压电常数 d = 100 pC/N，传感器与电缆的总电容 C = 1000 pF。<br>（1）当被测加速度 a = 10 m/s² 时，求作用在压电片上的惯性力 F 和产生的电荷量 q；<br>（2）求传感器输出端的开路电压 U；<br>（3）若改用电压放大器，并因更换电缆使总电容增至 1500 pF，求输出电压及其相对变化。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>压电加速度计内部像个微型弹簧秤：加速时质量块用惯性力 <code>F=ma</code> 压晶片 → 晶片挤出电荷 <code>q=dF</code> → 这些电荷充到电容 C 上形成电压 <code>U=q/C</code>！换长电缆相当于并联了更大电容 C，电荷不变所以电压变小！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）力与电荷</b>：<code>F = ma = 0.02 × 10 = 0.2 N</code>；电荷 <code>q = d·F = 100 pC/N × 0.2 N = 20 pC</code>。</li><li><b>（2）开路电压</b>：<code>U = q / C = 20 pC / 1000 pF = 0.02 V = 20 mV</code>（pC 除以 pF 直接得 V！）。</li><li><b>（3）换电缆电容增至 1500 pF</b>：<code>U' = 20 pC / 1500 pF ≈ 13.3 mV</code>；相对变化 <code>(13.3 − 20)/20 × 100% = −33.3%</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">F = m·a</span><span class="formula-pill">q = d·F</span><span class="formula-pill">U = q / C（pC÷pF 直接得 V）</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">1 pC / 1 pF = 1 V！上下都是 10⁻¹² 可以直接约掉，算起来极快！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-14" data-star="3" data-num="14">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #14</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型5 · 压电片串并联</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(14, this.checked)" id="chk-14" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">某压电元件单片电容 C = 1000 pF，受力后产生电荷 q = 30 pC。<br>（1）求单片时的输出电压；<br>（2）若将三片相同的压电片并联，求总电荷、总电容和输出电压；<br>（3）若将三片串联，求总电荷、总电容和输出电压，并说明各自的适用场合。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>并联=两片摆在一起面积加倍→电荷变n倍、电容变n倍、电压不变；串联=叠罗汉厚度加倍→电荷还是1片那么多、电容变成 1/n、电压变n倍！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）单片</b>：<code>U = q / C = 30 pC / 1000 pF = 0.03 V = 30 mV</code>。</li><li><b>（2）3片并联</b>：<code>q' = 3q = 90 pC</code>，<code>C' = 3C = 3000 pF</code>，<code>U' = 90 / 3000 = 30 mV</code>（电荷大，适于电荷输出/缓变信号）。</li><li><b>（3）3片串联</b>：<code>q'' = q = 30 pC</code>，<code>C'' = C/3 ≈ 333 pF</code>，<code>U'' = 3q/C = 90 mV</code>（电压高，适于电压输出/高输入阻抗电路）。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">并联：q&#x27;=nq, C&#x27;=nC, U&#x27;=U</span><span class="formula-pill">串联：q&#x27;&#x27;=q, C&#x27;&#x27;=C/n, U&#x27;&#x27;=nU</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">别跟电阻串并联搞混：电容并联相加（3C），电容串联反而变小（C/3）！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第8章 光电式传感器">
+            <div class="chapter-banner">
+                <h2>第8章 光电式传感器</h2>
+                <span>光栅细分、编码器与光纤（#15～#17）</span>
+            </div>
+    
+            <article class="qa-card" id="calc-15" data-star="3" data-num="15">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #15</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型6 · 光栅放大与细分</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(15, this.checked)" id="chk-15" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">某光栅传感器主光栅栅距 d = 0.02 mm，与指示光栅的夹角 θ = 0.001 rad，采用四倍频细分电路。<br>（1）求莫尔条纹间距 w；（2）求细分后的分辨力；（3）若细分后计数器计得脉冲数 N = 8000，求工作台位移量 x。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>光栅靠小夹角 θ 把看不清的栅距 d 光学放大成大条纹 <code>w = d/θ</code>；电子电路又把每个周期切成 4 份（四倍频细分），相当于尺子刻度精细了 4 倍，每个脉冲只走 <code>d/4</code>！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）莫尔条纹间距</b>：<code>w = d / θ = 0.02 / 0.001 = 20 mm</code>（放大了 1000 倍！）。</li><li><b>（2）四倍频后分辨力</b>：<code>d / 4 = 0.02 / 4 = 0.005 mm = 5 μm</code>。</li><li><b>（3）总位移</b>：脉冲数 × 每个脉冲对应的细分分辨力 = <code>8000 × 0.005 = 40 mm</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">w = d / θ</span><span class="formula-pill">n倍频分辨力 = d / n</span><span class="formula-pill">x = N · (d / n)</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">算位移必须用「细分后的分辨力 d/4」，若直接 N×d 会算大 4 倍（错解 160 mm）！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-16" data-star="3" data-num="16">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #16</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型6 · 光电编码器测速</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(16, this.checked)" id="chk-16" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">某增量型光电编码器码盘每转有 2500 条刻线，采用四倍频细分，与电动机同轴连接。<br>（1）求每转输出的脉冲数和角分辨力；（2）当测得输出脉冲频率为 50 kHz 时，求电动机转速。<br>（3）若同时输出 A、B 两路信号，其作用是什么？</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>转一圈本来有 2500 条线，四倍频后变成转一圈发 <code>Z = 2500×4 = 10000</code> 个脉冲；一分钟转 n 圈发 <code>n·Z</code> 个脉冲，除以 60 秒就是每秒脉冲数 f！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）每转脉冲数与角分辨力</b>：<code>Z = 2500 × 4 = 10000 个</code>；角分辨力 = <code>360° / 10000 = 0.036°</code>。</li><li><b>（2）求转速 n（r/min）</b>：由 <code>f = n·Z / 60</code> 反推 <code>n = 60f / Z = 60 × 50000 / 10000 = 300 r/min</code>。</li><li><b>（3）A/B/Z 作用</b>：A、B 相差 <b>90°</b> 用于<b>判别转向</b>；Z 相每转 1 个脉冲用于<b>零位基准定位</b>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">Z = 刻线数 × 倍频数</span><span class="formula-pill">角分辨力 = 360° / Z</span><span class="formula-pill">f = n·Z / 60 ⇒ n = 60f / Z</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">脉冲频率 50 kHz 要换成 50000 Hz；公式里的 60 是把「每分钟转数」换算成「每秒」！ </div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-17" data-star="2" data-num="17">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #17</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">模型6 · 光纤数值孔径</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(17, this.checked)" id="chk-17" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">某阶跃型光纤纤芯折射率 n1 = 1.62，包层折射率 n2 = 1.52。<br>（1）求光纤的数值孔径 NA；（2）求临界入射角 Φc；（3）求光纤能接收的光的最大张角 2Φc，并说明 NA 的意义。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>纤芯 n1 和包层 n2 构成全反射条件，正弦值 NA 就像直角三角形的一条直角边除以斜边：<code>NA = sinΦc = √(n1² − n2²)</code>；从左边偏 Φc 到右边偏 Φc 都能进光，所以最大张角是 <code>2Φc</code>！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）数值孔径 NA</b>：<code>NA = √(1.62² − 1.52²) = √(2.6244 − 2.3104) = √0.3140 ≈ 0.560</code>。</li><li><b>（2）临界入射角 Φc</b>：<code>Φc = arcsin(0.560) ≈ 34.1°</code>。</li><li><b>（3）最大张角与意义</b>：<code>2Φc ≈ 68.2°</code>；NA 衡量光纤<b>集光能力</b>，只有 2Φc 张角内的光能全反射传播。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">NA = √(n1² − n2²)</span><span class="formula-pill">Φc = arcsin(NA)</span><span class="formula-pill">最大接收张角 = 2Φc</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">最大接收张角是「2Φc」，不要只算到 Φc 就结束了！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第9章 霍尔式传感器">
+            <div class="chapter-banner">
+                <h2>第9章 霍尔式传感器</h2>
+                <span>霍尔电动势与磁场计算（#18）</span>
+            </div>
+    
+            <article class="qa-card" id="calc-18" data-star="3" data-num="18">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #18</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型7 · 霍尔电动势乘积</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(18, this.checked)" id="chk-18" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">某霍尔元件厚度 d = 0.2 mm，霍尔系数 RH = 4.0×10⁻³ m³/C，控制电流 I = 10 mA，置于 B = 0.5 T 的均匀磁场中（B 垂直于元件平面）。<br>（1）求霍尔电动势 UH；（2）若磁场方向与元件法线成 30° 角，求此时的霍尔电动势；<br>（3）若要求输出 UH = 50 mV、控制电流不变，求所需的磁感应强度 B。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>电流 I 在磁场 B 里受到洛伦兹力偏转，薄片越薄（d 越小）电荷挤得越密、灵敏度 <code>KH = RH/d</code> 越高！输出就是四个数连乘：<code>(RH/d)·I·B·cosα</code>！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）先统一国际单位再算</b>：<code>d = 0.2×10⁻³ m</code>，<code>I = 10×10⁻³ A = 0.01 A</code>；<code>KH = RH/d = 4.0×10⁻³ ÷ 0.2×10⁻³ = 20 V/(A·T)</code>；<code>UH = 20 × 0.01 × 0.5 = 0.10 V = 100 mV</code>。</li><li><b>（2）成 30° 角</b>：<code>UH' = 100 × cos30° = 100 × 0.866 ≈ 86.6 mV</code>。</li><li><b>（3）反推磁场 B</b>：<code>B = UH / (KH·I) = 0.05 ÷ (20 × 0.01) = 0.25 T</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">KH = RH / d</span><span class="formula-pill">UH = KH · I · B · cosα</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">d 是 mm 要乘 10⁻³，I 是 mA 要乘 10⁻³，B 要用 Tesla，先换算再代数就不会差小数点！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第10章 辐射与波式传感器">
+            <div class="chapter-banner">
+                <h2>第10章 辐射与波式传感器</h2>
+                <span>射线衰减与超声波测距（#19～#20）</span>
+            </div>
+    
+            <article class="qa-card" id="calc-19" data-star="3" data-num="19">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #19</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型8 · 核辐射指数衰减</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(19, this.checked)" id="chk-19" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">用射线测厚仪测量某材料厚度，射线穿过厚度为 d 的材料后强度 I = I0·exp(−μd)。已知入射强度 I0 = 1000 计数/min，当 d = 10 mm 时测得 I = 368 计数/min。<br>（1）求该材料对射线的线衰减系数 μ；（2）求半值层厚度（强度衰减到一半时的厚度）；<br>（3）若要求透射强度不低于 100 计数/min，求仪器可测的最大厚度。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>射线穿过材料就像闯关按固定比例折损，遵循自然指数规律 <code>I = I0·e^(−μd)</code>；两边取对数 ln 就变成简单乘法！记住 <code>ln2 ≈ 0.693</code>，<code>ln10 ≈ 2.303</code>。
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）求衰减系数 μ</b>：由 <code>I/I0 = e^(−μd)</code> 取对数得 <code>μ = (1/d)·ln(I0/I) = (1/10)·ln(1000/368) ≈ 0.1 × 1.00 = 0.10 mm⁻¹</code>（提示：<code>1/e ≈ 0.368</code>！）。</li><li><b>（2）半值层厚度</b>：强度减半即 <code>I0/I = 2</code>，<code>d1/2 = ln2 / μ = 0.693 / 0.10 = 6.93 mm</code>。</li><li><b>（3）可测最大厚度</b>：<code>Imin = 100</code> 时 <code>I0/Imin = 10</code>，<code>dmax = ln10 / μ = 2.303 / 0.10 ≈ 23.0 mm</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">I = I0·e^(−μd) ⇒ μ = (1/d)·ln(I0/I)</span><span class="formula-pill">半值层 d1/2 = ln2/μ ≈ 0.693/μ</span><span class="formula-pill">ln(1000/368) ≈ 1，ln10 ≈ 2.303</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">考场没带计算器时记住三个神数：1000/368 ≈ e（ln=1），ln2 ≈ 0.693，ln10 ≈ 2.303！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="calc-20" data-star="3" data-num="20">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">计算 #20</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必考</span>
+                        <span class="tag-badge">模型8 · 超声波往返测距</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已理解吃透">
+                        <input type="checkbox" onchange="toggleMastered(20, this.checked)" id="chk-20" />
+                        <span>已吃透</span>
+                    </label>
+                </div>
+                <div class="q-stem">某超声波测距仪在 20 ℃ 空气中工作，声速 v = 340 m/s，测得超声波往返时间为 Δt = 8 ms。<br>（1）求障碍物距离 s；（2）若环境温度升高使实际声速变为 350 m/s，而仪器仍按 340 m/s 计算，求距离示值的相对误差。</div>
+                <div class="intuition-banner">
+                    <strong>💡 一句话听懂原理：</strong>探头发出声波撞到障碍物再弹回来，测得的时间 Δt 是「去+回」两趟的总时间，所以距离永远等于 <b>速度 × 时间 ÷ 2</b>！
+                </div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🪜 拆解计算步骤（按步代算，稳拿步骤分）</div>
+                        <ul class="ans-list"><li><b>（1）算距离 s</b>：<code>Δt = 8 ms = 8×10⁻³ s</code>，<code>s = v·Δt / 2 = 340 × 8×10⁻³ ÷ 2 = 1.36 m</code>。</li><li><b>（2）声速变 350 m/s 的相对误差</b>：实际距离 <code>s' = 350 × 8×10⁻³ ÷ 2 = 1.40 m</code>；相对误差 = <code>(s测 − s实) / s实 × 100% = (1.36 − 1.40) / 1.40 × 100% ≈ −2.9%</code>。</li></ul>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box formula-box">
+                            <div class="note-title">📐 旁注 · 本题必用公式</div>
+                            <div class="formula-list"><span class="formula-pill">s = v · Δt / 2</span><span class="formula-pill">相对误差 = (示值 − 实际值) / 实际值 × 100%</span></div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 单位与算错避坑</div>
+                            <div class="note-body">①别忘除以 2；②相对误差分母是「实际值 1.40 m」，不是示值 1.36 m；③记得保留负号表示偏小。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+
+<script>
+    const STORE_KEY = 'sensorCalcGuideMastered_v1';
+    let currentFilter = 'all';
+    let masteredSet = new Set();
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+        if (Array.isArray(saved)) masteredSet = new Set(saved);
+    } catch (e) {}
+
+    function saveMastered() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify([...masteredSet])); } catch (e) {}
+    }
+
+    function syncUI() {
+        document.querySelectorAll('.qa-card').forEach(card => {
+            const num = parseInt(card.dataset.num, 10);
+            const done = masteredSet.has(num);
+            card.classList.toggle('is-done', done);
+            const chk = document.getElementById('chk-' + num);
+            if (chk) chk.checked = done;
+        });
+        document.getElementById('progressStat').textContent = `已吃透：${masteredSet.size} / 20 题`;
+    }
+
+    function toggleMastered(num, checked) {
+        if (checked) masteredSet.add(num);
+        else masteredSet.delete(num);
+        saveMastered();
+        syncUI();
+        applyFilters();
+    }
+
+    function toggleBlind() {
+        document.body.classList.toggle('blind-mode');
+        const btn = document.getElementById('blindBtn');
+        const active = document.body.classList.contains('blind-mode');
+        btn.classList.toggle('active', active);
+        btn.textContent = active ? '👁️ 显示计算步骤' : '🙈 遮住步骤自己算（看公式提示）';
+        document.querySelectorAll('.col-ans').forEach(el => el.classList.remove('revealed'));
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!document.body.classList.contains('blind-mode')) return;
+        const ansCol = e.target.closest('.col-ans');
+        if (ansCol) ansCol.classList.toggle('revealed');
+    });
+
+    function setFilter(mode, btn) {
+        currentFilter = mode;
+        document.querySelectorAll('.toolbar .tool-btn').forEach(b => {
+            if (b.id !== 'blindBtn' && !b.classList.contains('print-btn')) b.classList.remove('active');
+        });
+        btn.classList.add('active');
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const kw = document.getElementById('kwInput').value.trim().toLowerCase();
+        document.querySelectorAll('.chapter-block').forEach(sec => {
+            let visibleInSec = 0;
+            sec.querySelectorAll('.qa-card').forEach(card => {
+                const star = parseInt(card.dataset.star, 10);
+                const num = parseInt(card.dataset.num, 10);
+                let show = true;
+                if (currentFilter === 'high' && star < 3) show = false;
+                if (currentFilter === 'unmastered' && masteredSet.has(num)) show = false;
+                if (kw && !card.textContent.toLowerCase().includes(kw)) show = false;
+                card.style.display = show ? 'block' : 'none';
+                if (show) visibleInSec++;
+            });
+            sec.style.display = visibleInSec > 0 ? 'block' : 'none';
+        });
+    }
+
+    syncUI();
+</script>
+</body>
+</html>

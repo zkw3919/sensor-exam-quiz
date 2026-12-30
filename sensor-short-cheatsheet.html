@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>传感器简答题40题·精简踩分与旁注记忆宝典</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.65;
+            padding: 16px;
+        }
+        .page-wrap {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+        .hero {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 22px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 28px rgba(30, 58, 138, 0.22);
+        }
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .hero h1 { font-size: 21px; margin-bottom: 6px; }
+        .hero p { font-size: 13.5px; opacity: 0.92; }
+        .hero-stat {
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* 顶部工具栏 */
+        .toolbar {
+            position: sticky;
+            top: 8px;
+            z-index: 50;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(8px);
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+        }
+        .tool-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+        .tool-btn {
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1.5px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .tool-btn:hover { border-color: #2563eb; color: #1e40af; }
+        .tool-btn.active { background: #1e40af; border-color: #1e40af; color: #fff; }
+        .tool-btn.print-btn { background: #059669; border-color: #059669; color: #fff; }
+        .search-box {
+            padding: 7px 11px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 13px;
+            width: 200px;
+            outline: none;
+        }
+        .search-box:focus { border-color: #2563eb; }
+
+        /* 5大万能模板总览 */
+        .templates-card {
+            background: #fff;
+            border: 1.5px solid #bfdbfe;
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+        }
+        .templates-card h2 {
+            font-size: 16.5px;
+            color: #1e3a8a;
+            margin-bottom: 10px;
+        }
+        .tpl-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+        }
+        .tpl-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #2563eb;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+        .tpl-item strong { color: #1e40af; display: block; margin-bottom: 4px; }
+        .tpl-nums { font-size: 11.5px; color: #64748b; margin-top: 4px; }
+
+        /* 章节横幅与题目卡片 */
+        .chapter-banner {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 22px 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #cbd5e1;
+        }
+        .chapter-banner h2 { font-size: 17px; color: #0f172a; }
+        .chapter-banner span { font-size: 12.5px; color: #64748b; }
+
+        .qa-card {
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+            transition: opacity 0.2s, border-color 0.2s;
+            break-inside: avoid;
+        }
+        .qa-card.is-done {
+            border-color: #86efac;
+            background: #fafffb;
+        }
+        .qa-card.is-done .qa-head { opacity: 0.85; }
+
+        .qa-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .qa-title-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .q-badge {
+            background: #1e40af;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+        .star-badge {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .star-3 { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .star-2 { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .star-1 { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .tag-badge {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        .done-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #15803d;
+            cursor: pointer;
+            user-select: none;
+        }
+        .done-check input { width: 16px; height: 16px; cursor: pointer; accent-color: #16a34a; }
+
+        .q-stem {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+
+        /* 核心双栏：左边精简采分答案，右边旁注记忆法 */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+        .col-ans {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #2563eb;
+            border-radius: 11px;
+            padding: 12px 14px;
+        }
+        .col-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 8px;
+        }
+        .ans-list {
+            padding-left: 18px;
+            font-size: 14px;
+            color: #1e293b;
+        }
+        .ans-list li { margin-bottom: 6px; }
+        .ans-list li:last-child { margin-bottom: 0; }
+        .ans-list b {
+            color: #1d4ed8;
+            background: #dbeafe;
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+        .ans-list code {
+            background: #fef08a;
+            color: #0f172a;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        /* 遮罩背诵模式 */
+        body.blind-mode .ans-list {
+            filter: blur(6px);
+            user-select: none;
+            cursor: pointer;
+            transition: filter 0.15s;
+        }
+        body.blind-mode .col-ans:hover .ans-list,
+        body.blind-mode .col-ans.revealed .ans-list {
+            filter: none;
+        }
+
+        .toggle-orig-btn {
+            margin-top: 9px;
+            background: transparent;
+            border: none;
+            color: #64748b;
+            font-size: 12px;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .orig-ans {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 12.8px;
+            color: #475569;
+        }
+        .orig-ans.show { display: block; }
+
+        .col-note {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .note-box {
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+        .mnem-box {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #78350f;
+        }
+        .pit-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        .note-title {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .note-body { line-height: 1.55; }
+
+        @media (max-width: 760px) {
+            body { padding: 10px; }
+            .two-col { grid-template-columns: 1fr; }
+            .search-box { width: 100%; }
+        }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .toolbar, .toggle-orig-btn, .done-check, .back-home-link { display: none !important; }
+            .hero { box-shadow: none; background: #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .qa-card { box-shadow: none; border-color: #cbd5e1; page-break-inside: avoid; }
+            body.blind-mode .ans-list { filter: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <header class="hero">
+        <div class="hero-top">
+            <div>
+                <div class="back-home-link" style="margin-bottom:8px;">
+                    <a href="index.html?subject=sensor" style="display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#fff;font-size:12px;font-weight:600;text-decoration:none;">← 返回刷题平台</a>
+                </div>
+                <h1>📖《传感器与检测技术》简答题 40 题 · 精简踩分 + 旁注记忆宝典</h1>
+                <p>左栏「极简采分点（直接背加粗词与公式，省去 60% 废话）」＋ 右栏「旁注口诀 &amp; 避坑提醒」· 支持遮罩自测与 A4 双栏打印</p>
+            </div>
+            <div class="hero-stat" id="progressStat">已背熟：0 / 40 题</div>
+        </div>
+    </header>
+
+    <div class="toolbar">
+        <div class="tool-group">
+            <button type="button" class="tool-btn active" onclick="setFilter('all', this)">全部 (40)</button>
+            <button type="button" class="tool-btn" onclick="setFilter('high', this)">⭐⭐⭐ 必背高频</button>
+            <button type="button" class="tool-btn" onclick="setFilter('unmastered', this)">只看未背熟</button>
+            <button type="button" class="tool-btn" id="blindBtn" onclick="toggleBlind()">🙈 遮住答案自测（看右栏口诀回忆）</button>
+        </div>
+        <div class="tool-group">
+            <input type="text" class="search-box" id="kwInput" placeholder="搜索题号/关键词..." oninput="applyFilters()" />
+            <button type="button" class="tool-btn print-btn" onclick="window.print()">🖨️ 打印 / 存 PDF</button>
+        </div>
+    </div>
+
+    <section class="templates-card">
+        <h2>🚀 考前抢救：先记这 5 条万能模板，直接少背一半内容！</h2>
+        <div class="tpl-grid">
+            <div class="tpl-item">
+                <strong>模板① 三段链路（问原理怎么写）</strong>
+                被测量变化 → 某元件发生某效应/参数变（ΔR/ΔC/ΔL/q/UH）→ 调理电路输出电压/脉冲。
+                <div class="tpl-nums">通杀：#1 #15 #21 #28 #35 #37 #40</div>
+            </div>
+            <div class="tpl-item">
+                <strong>模板② 差动万能三连（问差动优势）</strong>
+                ①灵敏度翻倍（全桥4倍） ②抵消偶次非线性项，线性大增 ③抑制温漂/电源共模干扰。
+                <div class="tpl-nums">通杀：#8 #12 #17 #20</div>
+            </div>
+            <div class="tpl-item">
+                <strong>模板③ 电容/电感三分类对照</strong>
+                变间距(d/δ)：灵敏高、非线性、小量程；变面积A：线性好、大量程；变介质/螺管：测液厚/大量程。
+                <div class="tpl-nums">通杀：#11 #16</div>
+            </div>
+            <div class="tpl-item">
+                <strong>模板④ 温漂原因与补偿套路</strong>
+                原因：自身温度系数 + 膨胀系数差；补偿：自补偿、桥路相邻臂同材料同温不受力块、恒压串/恒流并。
+                <div class="tpl-nums">通杀：#7 #9 #34</div>
+            </div>
+            <div class="tpl-item">
+                <strong>模板⑤ 考前 30 分钟速刷顺序</strong>
+                先勾“⭐⭐⭐必背高频”（约 20 题）只背左栏高亮词 + 右栏口诀；再过“⭐⭐常考”；⭐题看懂套模板即可。
+                <div class="tpl-nums">提示：点“🙈 遮住答案自测”，看右边口诀自己口述！</div>
+            </div>
+        </div>
+    </section>
+
+    <main id="cardsRoot">
+        
+        <section class="chapter-block" data-chapter="第1章 绪论">
+            <div class="chapter-banner">
+                <h2>第1章 绪论</h2>
+                <span>高频概念与动静指标（5题）</span>
+            </div>
+    
+            <article class="qa-card" id="q-1" data-star="3" data-num="1">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#01</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">模板①·链路</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(1, this.checked)" id="chk-1" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是传感器？它通常由哪几部分组成？各部分的作用是什么？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>定义</b>：能感受被测量并按一定规律转换成<b>可用信号</b>输出的器件或装置。</li><li><b>组成与作用（三步接力）</b>：①<b>敏感元件</b>：直接感受被测量→转成另一种非电量（如力→应变）；②<b>转换元件</b>：将非电量→转为<b>电量</b>（如应变→ΔR）；③<b>测量电路</b>：把电量→转为便于传输/显示的<b>电压、电流或频率</b>信号。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">传感器是能感受被测量并按照一定规律将其转换成可用信号输出的器件或装置。它通常由敏感元件、转换元件和测量电路三部分组成。敏感元件直接感受被测量，并将其转换成另一种非电量（如力→应变）；转换元件把该非电量转换成电量（如应变→电阻变化）；测量电路再把电量转换成便于传输、显示、记录和处理的电压、电流或频率信号。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">记忆链：「感→非电→电→测」<br>敏感(接非电) → 转换(变电量) → 电路(出U/I/f)。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">别漏掉“可用信号”和三元件各自的输出形态！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-2" data-star="3" data-num="2">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#02</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">概念辨析</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(2, this.checked)" id="chk-2" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是测量范围、量程、灵敏度、分辨力和分辨率？它们之间有什么区别？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>测量范围</b>：最小输入量（下限）到最大输入量（上限）的<b>区间</b>。</li><li><b>量程</b>：测量上限与下限的<b>代数差</b>（一个数值）。</li><li><b>灵敏度</b>：静态时输出增量与输入增量之比的<b>极限值</b>（特性曲线斜率）。</li><li><b>分辨力</b>：引起输出变化的最小输入变化量（<b>有量纲绝对值</b>）。</li><li><b>分辨率</b>：全量程内最大分辨力与满量程之比的<b>百分数</b>（<b>无量纲相对值</b>）。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">测量范围是传感器能测量的最小输入量（下限）至最大输入量（上限）之间的范围；量程是测量上限与下限的代数差，是一个数值。灵敏度是静态测量时输出增量与输入增量之比的极限值，即特性曲线的斜率。分辨力是能引起输出量发生变化的最小输入变化量，是有量纲的绝对值；分辨率是全量程中最大的最小输入变化量与满量程之比的百分数，是无量纲的相对值。量程和测量范围描述测量区间，灵敏度描述转换能力，分辨力和分辨率描述分辨微小输入的能力。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">口诀：「范围是区间，量程是差值；力绝对、率相对(%)」<br>看到“力”带单位，看到“率”带百分号。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">灵敏度要写“极限值”（或曲线斜率）；分辨力和分辨率最常考对比！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-3" data-star="3" data-num="3">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#03</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">静态指标</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(3, this.checked)" id="chk-3" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是线性度、迟滞和重复性？各用什么方法表示？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>线性度</b>：实际曲线与拟合直线最大偏差与满量程输出之比，<code>γL = ±ΔLmax/YFS × 100%</code>；拟合方法：<b>端基法、平均选点法、最小二乘法</b>。</li><li><b>迟滞</b>：正反行程（由小变大 vs 由大变小）特性曲线<b>不重合程度</b>，用最大差值/YFS × 100% 表示。</li><li><b>重复性</b>：<b>同方向</b>全量程连续多次测试特性曲线<b>不一致程度</b>，用最大偏差/YFS × 100% 表示。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">线性度是传感器实际特性曲线与拟合直线之间的最大偏差与满量程输出之比，用 γL = ±ΔLmax/YFS × 100% 表示，常用端基法、平均选点法或最小二乘法确定拟合直线。迟滞是传感器在正行程（输入由小增大）和反行程（输入由大减小）中输出—输入曲线不重合的程度，用正反行程输出的最大差值与满量程输出之比的百分数表示。重复性是输入量按同一方向作全量程连续多次测试时所得特性曲线不一致的程度，用多次测试输出的最大偏差与满量程输出之比的百分数表示。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">三指标统一公式：「最大差 ÷ YFS × 100%」<br>区别只在分子：<br>• 线性度=偏拟合线<br>• 迟滞=正反行程差<br>• 重复性=同向多次差</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">迟滞是“正反行程”，重复性必须强调“同一方向多次”！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-4" data-star="2" data-num="4">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#04</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">动静特性</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(4, this.checked)" id="chk-4" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是传感器的静态特性和动态特性？研究动态特性常用哪两种方法？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>静态特性</b>：被测量<b>恒定或缓变</b>时，输出与输入的关系（指标：灵敏度、线性度、迟滞、重复性等）。</li><li><b>动态特性</b>：输出对<b>随时间变化</b>输入量的响应特性。</li><li><b>动态研究两法</b>：①<b>频率响应法</b>（输入正弦信号，看稳态响应）；②<b>瞬态响应法</b>（输入阶跃信号，看输出波形如时间常数、超调量）。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">静态特性是指被测量恒定不变或变化极慢时，传感器输出与输入之间的关系，主要指标有灵敏度、线性度、迟滞、重复性、分辨力、稳定性等。动态特性是指输出对随时间变化的输入量的响应特性，此时输出也是时间的函数。研究动态特性常用两种方法：频率响应（稳态响应）分析法，以正弦信号为输入，研究系统的稳态响应；瞬态响应（阶跃响应）分析法，以阶跃信号为输入，研究系统的输出波形（如时间常数、上升时间、超调量等）。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">两法配对：<br>• 频响法 ↔ 正弦稳态<br>• 瞬态法 ↔ 阶跃波形</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">别把两个方法的输入信号写反。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-5" data-star="2" data-num="5">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#05</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">标定与可靠</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(5, this.checked)" id="chk-5" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是传感器的标定？为什么要标定？衡量传感器可靠性的主要指标有哪些？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>标定</b>：在规定标准条件下，确定被测量与标准输出值之间关系的操作（分静态/动态标定）。</li><li><b>目的</b>：确定实际性能指标（灵敏度/线性度/迟滞等），<b>消除或修正系统误差</b>，保证量值统一。</li><li><b>可靠性指标</b>：<b>故障率、平均无故障工作时间（MTBF）、平均修复时间、有效度、寿命</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">标定是在规定的静态（或动态）标准条件下，确定被测量与标准装置相应输出值之间关系的一组操作，包括静态标定和动态标定。标定的目的是确定传感器的实际输入—输出特性、灵敏度、线性度、迟滞等性能指标，并消除或修正系统误差，保证测量结果的准确和量值的统一。衡量可靠性的主要指标有故障率、平均无故障工作时间（MTBF）、平均修复时间、有效度（可用度）以及寿命等。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">可靠性五词串记：「故障率 + 两平均(无故障MTBF/修复) + 有效度 + 寿命」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">记住英文缩写 MTBF（平均无故障工作时间）可多拿分。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第4章 电阻式传感器">
+            <div class="chapter-banner">
+                <h2>第4章 电阻式传感器</h2>
+                <span>应变片、温补与电桥（5题）</span>
+            </div>
+    
+            <article class="qa-card" id="q-6" data-star="3" data-num="6">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#06</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">第4章·应变</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(6, this.checked)" id="chk-6" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是电阻应变效应？应变片的灵敏系数与电阻丝灵敏系数有何不同？为什么？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>电阻应变效应</b>：金属电阻丝受外力变形时，电阻值随之变化（由<b>几何尺寸</b>与<b>电阻率</b>共同变化引起）。</li><li><b>K < K0（约为电阻丝一半）原因</b>：①<b>横向效应</b>：纵栅受拉电阻增大，而横栅同时受横向应变使电阻减小，二者<b>部分抵消</b>；②基底与粘接层存在<b>应力传递损失</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">金属电阻丝在外力作用下发生变形时，其电阻值随之发生变化的现象称为电阻应变效应，其实质是几何尺寸变化（长度、截面积）与电阻率变化共同作用的结果。应变片的灵敏系数 K 小于电阻丝的灵敏系数 K0，约为其一半左右。原因是应变片由敏感栅（纵栅和横栅）组成：纵栅沿轴向感受拉伸应变使电阻增大，而横栅既感受轴向应变又感受横向应变，横向应变使横栅电阻减小，二者作用相抵消，使总电阻变化减小，从而降低了整体灵敏度，这一现象即横向效应。此外粘贴层、基底的存在也会产生一定的应力传递损失。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">关键词：「尺寸+电阻率」；「横栅抵消(横向效应) + 基底粘接损失」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">不仅要写“横向效应”，还要点明“横栅电阻变化与纵栅相反、相互抵消”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-7" data-star="3" data-num="7">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#07</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">模板④·温补</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(7, this.checked)" id="chk-7" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">应变片为什么会产生温度效应？常用温度补偿方法有哪几种？说明其原理。</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>温度效应两原因</b>：①敏感栅自身有<b>电阻温度系数</b>；②敏感栅与试件<b>线膨胀系数不同</b>→产生附加应变（虚假应变）。</li><li><b>两类补偿法</b>：①<b>应变片自补偿法</b>：选特定材料或正负温度系数双丝串联使温度增量抵消（缺点：仅限特定试件）；②<b>电桥补偿法</b>（最常用）：将同型号补偿片贴在<b>同材料、同温度、不受力</b>的补偿块上，接入电桥<b>相邻桥臂</b>使温漂相互抵消。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">产生温度效应的原因有两条：一是敏感栅材料具有电阻温度系数，温度变化时电阻随之改变；二是敏感栅与被测试件材料的线膨胀系数不同，温度变化时敏感栅受到附加的拉伸或压缩，产生附加应变。二者都使应变片产生虚假应变。补偿方法主要有：①应变片自补偿法，选用电阻温度系数与线膨胀系数满足特定条件的敏感栅材料，或采用两种温度系数相反的敏感栅串联（双丝组合式），使温度引起的电阻增量相互抵消，缺点是只适用于特定材料的试件；②电桥补偿法，取一片与工作片特性相同的补偿片，贴在与试件材料相同、温度相同但不承受应变的补偿块上，接入电桥相邻桥臂，温度变化时两片的电阻增量相等，在相邻臂中相互抵消，电桥输出只反映工作片的应变，这是最常用、效果最好的方法。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">原因：「自身温系 + 膨胀差」<br>电桥补偿四要素：「同材料、同温度、不受力、接相邻臂」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">电桥补偿一定要写“相邻桥臂”（利用电桥邻臂相减特性），写“对臂”就错了！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-8" data-star="3" data-num="8">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#08</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">模板②·差动</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(8, this.checked)" id="chk-8" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">单臂、半桥差动、全桥差动电桥的输出电压、灵敏度和非线性误差有何不同？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>单臂电桥</b>：<code>Uo = (E/4)(ΔR/R)</code>，灵敏度 Ku=EK/4，<b>有非线性误差 ≈ (ΔR/R)/2</b>。</li><li><b>半桥差动</b>：<code>Uo = (E/2)(ΔR/R)</code>，灵敏度为单臂 <b>2 倍</b>，<b>无非线性误差</b>。</li><li><b>全桥差动</b>：<code>Uo = E(ΔR/R)</code>，灵敏度为单臂 <b>4 倍</b>，<b>无非线性误差</b>，且能抑制电源波动、温漂等<b>共模干扰</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">设桥压为 E、应变片电阻相对变化为 ΔR/R：单臂电桥输出电压 Uo = (E/4)(ΔR/R)，电压灵敏度 Ku = EK/4，非线性误差约为 (ΔR/R)/2；半桥差动（相邻两臂一片受拉、一片受压）输出电压 Uo = (E/2)(ΔR/R)，灵敏度提高一倍，非线性误差为零（偶次项抵消）；全桥差动（四臂两两受拉受压）输出电压 Uo = E(ΔR/R)，灵敏度为单臂的 4 倍，非线性误差为零，并且还能对电源电压波动、温度变化等共模干扰起补偿作用。因此全桥性能最好，半桥次之，单臂最差但最简单。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">数字口诀：「1/4、1/2、1；倍率 1、2、4」<br>记忆：单臂有误差 (ΔR/R)/2，半全桥差动零非线性，全桥还能抗共模。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">注意单臂非线性误差是 (ΔR/R)/2，别忘了除以 2！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-9" data-star="2" data-num="9">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#09</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">压阻对比</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(9, this.checked)" id="chk-9" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是压阻效应？压阻式传感器与金属应变式传感器相比有何优缺点？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>压阻效应</b>：半导体受应力作用时<b>电阻率发生变化</b>的现象（电阻率变化远大于尺寸变化）。</li><li><b>优点</b>：灵敏系数高（金属的几十倍）、分辨率高、体积小、易集成批量生产。</li><li><b>缺点</b>：<b>温漂大</b>需专门补偿、<b>非线性明显</b>、工艺要求高。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">半导体材料受到应力作用时，其电阻率发生变化的现象称为压阻效应。对半导体而言，电阻相对变化中由电阻率变化引起的部分远大于由几何尺寸变化引起的部分，因此灵敏度很高。压阻式传感器的优点是灵敏系数大（可达金属应变片的几十倍）、分辨率高、体积小、易于集成和批量生产；缺点是灵敏度温度系数大，电阻值和灵敏系数随温度变化明显，需专门的温度补偿，且非线性较明显、工艺要求高。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">对比金属应变片：金属靠“几何尺寸”，压阻靠“电阻率”；<br>压阻记“高灵敏小体积，但温漂大非线性”。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">必须强调半导体以“电阻率变化”为主导。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-10" data-star="2" data-num="10">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#10</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">力传感器贴片</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(10, this.checked)" id="chk-10" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">柱（筒）式力传感器与悬臂梁式力传感器中，应变片应如何布置？为什么这样布置？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>柱（筒）式</b>：沿圆周均匀分布，采用<b>“横竖贴法”</b>（轴向感受拉压+横向感受横向应变）接成<b>全桥</b>。作用：<b>消除偏心弯矩</b>、提高灵敏度、实现温度补偿。</li><li><b>悬臂梁式</b>：贴在近固定端<b>应力最大处</b>，上下表面对称贴（一拉一压）接成<b>差动半桥或全桥</b>。作用：获较大反极性应变、提高灵敏度、温度补偿。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">柱式力传感器中，应变片沿圆周均匀分布并采用“横竖贴法”，即一部分沿轴向粘贴感受拉（压）应变，另一部分沿横向粘贴感受横向应变，接成全桥。这样布置可以消除偏心力（弯矩）的影响，因为偏心引起的附加弯矩在对称位置产生的应变相互抵消；同时横竖贴法使相邻桥臂应变极性相反，可提高灵敏度并实现温度补偿。悬臂梁式传感器中，应变片贴在距固定端较近的应力较大处，等截面梁上下表面对称粘贴，一片受拉一片受压接成差动半桥或全桥，可获得较大且极性相反的应变，提高灵敏度并补偿温度影响。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">柱式：「圆周横竖贴全桥 → 消偏心」<br>悬臂梁：「近固定端上下对称一拉一压 → 差动高灵敏」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">柱式核心得分词是“横竖贴法”和“消偏心弯矩”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第5章 电容式传感器">
+            <div class="chapter-banner">
+                <h2>第5章 电容式传感器</h2>
+                <span>三分类、差动、边缘与电路（5题）</span>
+            </div>
+    
+            <article class="qa-card" id="q-11" data-star="3" data-num="11">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#11</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">模板③·三分类</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(11, this.checked)" id="chk-11" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">电容式传感器分为哪几类？各自的工作原理和特点是什么？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li>①<b>变极距型</b>：改极板间距 d（<code>C=εA/d</code>），<b>灵敏度高、有非线性</b>，测<b>微小位移</b>。</li><li>②<b>变面积型</b>：改覆盖面积 A，C 与 A <b>成线性</b>，<b>量程大</b>，测角/线位移。</li><li>③<b>变介电常数型</b>：改介质 ε，C 与 ε 成正比，测<b>液位、厚度、湿度</b>。</li><li><b>共性</b>：非接触、动态响应快；但 C 小，易受<b>电缆寄生电容与边缘效应</b>影响，需高输入阻抗电路。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">按被测量所改变的电容量参数，分为三类：①变极距型，改变极板间距 d，C = εA/d，电容与 d 成反比，灵敏度高但存在非线性，适合测量微小位移；②变面积型，改变极板有效覆盖面积 A，C 与 A 成线性关系，线性好、量程较大，常用于测角位移和线位移；③变介电常数型，改变极间介质的介电常数 ε，电容与 ε 成正比，可用于测量液位、厚度、湿度、温度等。电容式传感器结构简单、动态响应好、可实现非接触测量，但电容量小、易受电缆电容和边缘效应影响，需高阻抗测量电路。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">套用模板③：「变d小量程高灵敏非线性；变A线性大量程；变ε测液厚湿」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">缺点必写“电容量小、易受寄生/分布电容影响”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-12" data-star="3" data-num="12">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#12</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">模板②·差动</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(12, this.checked)" id="chk-12" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">变极距型电容传感器为什么存在非线性误差？差动结构为什么能改善？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>单一式误差原因</b>：<code>C = εA/(d0−Δd)</code> 为双曲线关系，级数展开含二次及高次项，误差 <code>γ ≈ Δd/d0</code>。</li><li><b>差动改善原理</b>：一增一减作差输出，展开式<b>抵消偶次非线性项</b>，仅剩高次项，误差降为 <b>(Δd/d0)² 量级</b>；同时<b>灵敏度提高 1 倍</b>，抑制温漂等共模干扰。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">单一式变极距传感器 C = εA/(d0 − Δd)，电容与极距变化量之间是双曲线关系，其相对变化可展开为 ΔC/C0 = (Δd/d0) + (Δd/d0)² + …，含二次及高次项，因此 Δd 较大时非线性误差明显，近似为 γ ≈ Δd/d0。采用差动结构后，动极板移动使一个电容增大、另一个减小，取两电容之差作为输出，展开式中偶次非线性项相互抵消，只剩下三次以上的高次项，非线性误差降为 (Δd/d0)² 量级，可近似视为线性；同时差动输出的电容变化量为单一式的两倍，灵敏度提高一倍，还能抑制电源波动和温度变化等共模干扰。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">误差降阶口诀：「单一 Δd/d0 → 差动消偶次变平方 (Δd/d0)² + 灵敏翻倍」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">写清楚“抵消偶次项”和误差量级从 Δd/d0 降为 (Δd/d0)²。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-13" data-star="3" data-num="13">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#13</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">电容抗干扰</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(13, this.checked)" id="chk-13" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是边缘效应？如何消除？什么是驱动电缆技术？起什么作用？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>边缘效应</b>：极板边缘电场线向外弯曲，使实际电容偏大并产生非线性；<b>消除</b>：加装<b>等位环（保护环）</b>。</li><li><b>驱动电缆技术</b>：传感器与前置级间用<b>双屏蔽电缆</b>，内屏蔽经 <b>1:1 放大器</b>与芯线保持<b>等电位</b>。</li><li><b>作用</b>：消除芯线与内屏蔽间电容，使电缆电容不随长度/位置变化而影响测量。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">理想平行板电容器的电场均匀分布在极板之间，但实际在极板边缘处电场线向外弯曲，越靠近边缘弯曲越严重，这种现象称为边缘效应。它使实际电容量大于理论值，并带来非线性。消除的有效方法是加装等位环（保护环），使边缘电场均匀化。驱动电缆技术（双层屏蔽等位传输技术）是在传感器与前置放大电路之间采用双屏蔽电缆，内屏蔽层通过 1:1 放大器与芯线保持等电位，从而消除芯线与内屏蔽层之间的电容，使电缆电容不随长度和位置变化影响测量结果，电缆可长达 10 m 而不影响仪器性能。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">边缘效应找「等位环」；驱动电缆记「双屏蔽 + 1:1等电位 → 消电缆电容」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">驱动电缆一定要答出“1:1放大器”和“等电位”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-14" data-star="2" data-num="14">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#14</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">电容测量电路</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(14, this.checked)" id="chk-14" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">电容式传感器常用的测量电路有哪些？各有什么特点？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li>①<b>交流电桥</b>：需高频激励和高输入阻抗后级。</li><li>②<b>二极管双T电桥</b>：电路简单，<b>无需相敏解调器</b>即可直接输出高电平直流。</li><li>③<b>运算放大器式</b>：利用<b>虚地</b>使输出与极距变化成<b>线性</b>，克服电缆电容。</li><li>④<b>差动脉冲调宽</b>：直流输出正比于 <code>C1−C2</code>，可辨极性。</li><li>⑤<b>LC 调频式</b>：转为频率变化，抗干扰强、利数字传输。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">常用测量电路有：①交流电桥（电阻平衡臂电桥、变压器电桥等），需高频正弦激励，输出阻抗高、电压低，后接电路必须高输入阻抗；②二极管双 T 电桥，线路简单，不需附加相敏解调器即可得到高电平直流输出，灵敏度高；③运算放大器式电路（比例运算法），利用运放虚地原理，可使输出与极距变化成线性关系，并能克服电缆电容影响；④差动脉冲调宽电路，输出直流电压正比于两电容之差，极性可正可负；⑤LC 谐振回路（调频式），把电容变化转换为振荡频率变化，抗干扰能力强、便于数字传输。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">抓每条“独家绝活”：<br>双T(免解调直流)、运放(虚地消非线性)、调宽(C1−C2)、LC(转频率)</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">考频最高的是双T电桥（免相敏解调）和运放电路（虚地线性化）。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-15" data-star="1" data-num="15">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#15</span>
+                        <span class="star-badge star-1">⭐ 理解即可</span>
+                        <span class="tag-badge">变介质应用</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(15, this.checked)" id="chk-15" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">电容式液位计和电容式测厚仪的工作原理是什么？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>电容液位计</b>：同心圆筒构成电容，液位升高时高介电常数液体取代气体，<b>等效 ε 增大</b>，电容量随液位<b>线性增大</b>。</li><li><b>电容测厚仪</b>：带材在极板间非接触通过，厚度变化改变极间<b>等效介质/ε</b> 从而改变电容（精度高，但受材料 ε 波动影响，常与射线测厚互补）。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">电容式液位计属于变介质型：以同心圆筒或平行极板构成电容，极板间一部分为液体、一部分为气体。液位升高时液体（介电常数较大）取代气体，等效介电常数增大，电容量随液位高度成线性增大，测得电容即可知液位。电容式测厚仪也是变介质型：被测材料（带材、板材）在极板间通过，其厚度变化使极板间介质的等效厚度或介电常数改变，从而引起电容量变化；由于是连续非接触测量，常用于生产线上带材厚度的动态检测，测量精度高、响应快，但受材料介电常数波动影响，常需与射线测厚互补使用。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">两句话共同内核：「都是变介电常数 ε → 液体/板材挤占空气 → C 线性变化」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">答出“非接触”和“受材料 ε 波动影响”加分。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第6章 电感式传感器">
+            <div class="chapter-banner">
+                <h2>第6章 电感式传感器</h2>
+                <span>自感、差动变压器与电涡流（5题）</span>
+            </div>
+    
+            <article class="qa-card" id="q-16" data-star="2" data-num="16">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#16</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">模板③·三分类</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(16, this.checked)" id="chk-16" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">自感式传感器有哪几种类型？各自的工作原理是什么？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>共同原理</b>：磁路磁阻 Rm 变化引起自感变化（<code>L = N²/Rm</code>）。</li><li>①<b>变气隙型</b>：改气隙 δ，气隙磁阻占主导→<b>灵敏度最高</b>，但非线性大、小量程（微位移）。</li><li>②<b>变面积型</b>：改截面积 A，L 与 A <b>成正比</b>，线性好、量程较大。</li><li>③<b>螺管型</b>：改衔铁插入长度，<b>量程大</b>（几~几十mm）、线性好、结构简单，但灵敏度较低。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">自感式传感器有变气隙型、变面积型和螺管型三种，其基本原理都是磁路磁阻变化引起线圈自感变化，L = N²/Rm。变气隙型通过改变衔铁与铁心间的气隙长度 δ 使磁阻变化，因气隙磁阻占总磁阻的绝大部分，灵敏度最高，但非线性较严重、量程小，适合测微小位移；变面积型通过改变气隙截面积 A 使磁阻变化，L 与 A 成正比，线性较好、量程较大；螺管型通过改变衔铁插入线圈的长度改变磁路，量程大、线性好、结构简单，但灵敏度较低，常用于测几毫米至几十毫米的位移。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">套用模板③：完全类比电容，只把 d 换成气隙 δ，加一个“螺管型（大量程低灵敏）”。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">记得写出核心公式 L = N²/Rm。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-17" data-star="3" data-num="17">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#17</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">电感重点</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(17, this.checked)" id="chk-17" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">差动变压器的工作原理是什么？什么是零点残余电压？如何消除？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>工作原理</b>：由<b>一次绕组 + 两个反向串联二次绕组 + 活动铁心</b>组成；铁心偏离中间时一侧互感增、一侧减，输出交流<b>幅值</b>表位移大小，<b>180° 相位反转</b>辨方向。</li><li><b>零点残余电压</b>：铁心在中间位置时输出不为零的微小电压；<b>原因</b>：两二次绕组/磁路<b>不对称</b>、励磁<b>高次谐波</b>、分布电容。</li><li><b>消除</b>：保证结构对称 + 补偿调节电路 + <b>在放大前加差动整流（或相敏检波）电路（最有效）</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">差动变压器基于变压器原理工作，由一次绕组和两个反向串联的二次绕组组成，活动铁心随被测量移动，改变一次与二次绕组间的互感。铁心在中间位置时两二次绕组感应电动势相等，反相串联后输出为零；铁心偏离中间位置时，一侧互感增大、另一侧减小，输出交流电压的幅值随位移增大而增大，相位随位移方向改变 180°，因此可测位移的大小和方向。零点残余电压是铁心处于中间位置时输出端仍存在的一个很小的电压，产生原因是两二次绕组结构、参数不对称，磁路不对称，励磁电流含高次谐波及绕组分布电容等。消除方法：设计和工艺上保证对称性；采用补偿线路（串并联电阻电容、调零电位器）；最有效的是在放大电路前加差动整流电路（或相敏检波电路），使残余电压相互抵消。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">零残三因：「不对称 + 高次谐波 + 分布电容」<br>最有效消除：「放大前加差动整流/相敏检波」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">差动变压器靠“180°相位”辨方向；最有效消零残电压是“差动整流”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-18" data-star="3" data-num="18">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#18</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">涡流基础</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(18, this.checked)" id="chk-18" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是电涡流效应？电涡流传感器分为哪几类？各用于什么场合？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>电涡流效应</b>：块状金属置于<b>交变磁场</b>中内部产生自行闭合的感应电流（电涡流），消耗能量并改变传感器线圈的<b>等效阻抗/电感</b>。</li><li><b>两类与应用</b>：①<b>高频反射式</b>（MHz级，穿透浅）：测<b>位移、振动、转速、表面缺陷</b>；②<b>低频透射式</b>（贯穿深）：测<b>金属板厚度</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">成块的金属置于交变磁场中时，金属内部会感应出自行闭合的电流，这种电流类似水中的涡流，称为电涡流，这一现象称为电涡流效应。电涡流的产生会消耗能量，使线圈的等效阻抗、等效电感发生变化，通过测量阻抗（或电感、品质因数）的变化即可测得传感器线圈与导体之间的距离。按激励频率不同分为两类：高频反射式，频率高（兆赫级）、贯穿深度小，主要用于测量位移、振动、厚度、转速、表面缺陷等；低频透射式，频率低、贯穿深度大，多用于测量金属板厚度。按用途还可分为位移传感器、厚度传感器、转速传感器、接近开关和涡流无损检测装置。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">记忆：「高频打表面（位移/振动/转速/探伤），低频穿过去（测板厚）」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">必须答出“交变磁场”、“闭合感应电流”和“改变线圈阻抗/电感”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-19" data-star="2" data-num="19">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#19</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">涡流深度</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(19, this.checked)" id="chk-19" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">电涡流的贯穿深度与哪些因素有关？这一特性对传感器设计和使用有何意义？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>贯穿深度 h</b>：涡流强度降至表面值 <b>1/e</b> 处的厚度，<code>h = 1/√(πfμσ)</code>；激励频率 f 越高、材料磁导率 μ 与电导率 σ 越大，h <b>越小</b>。</li><li><b>设计/使用意义</b>：①被测体厚度必须大于 <b>2～3 倍</b>贯穿深度，否则受厚度影响；②区分高频反射与低频透射；③<b>不同材料（μ/σ不同）需重新标定</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">电涡流轴向贯穿深度 h 定义为涡流强度减小到表面值的 1/e 处的表面厚度，h = 1/√(πfμσ)，与激励频率 f、材料磁导率 μ 和电导率 σ 有关：频率越高、材料导电导磁性能越好，贯穿深度越小。其意义在于：①决定测量范围，贯穿深度小的传感器只能测量表面附近的距离或薄层参数，被测体厚度必须大于贯穿深度（一般要求为 2～3 倍以上），否则厚度变化会影响测量；②区分工作模式，高频时涡流集中在表面，构成高频反射式测位移、测表面缺陷；低频时涡流可穿透较厚金属，构成低频透射式测厚度；③被测材料不同（μ、σ 不同）时灵敏度不同，需重新标定。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">公式记分母「πfμσ 开方」，全在分母→越大越浅；<br>应用记：「厚需&gt;2~3h、换材料重标定」。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">2～3 倍厚度要求和“换材料需重新标定”常作为采分点。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-20" data-star="2" data-num="20">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#20</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">电感电路</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(20, this.checked)" id="chk-20" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">电感式传感器为什么要采用带相敏整流的交流电桥？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>普通交流电桥局限</b>：只能反映位移大小，<b>无法判别方向</b>，且受零点残余电压和共模干扰。</li><li><b>相敏整流三大作用</b>：①输出<b>直流极性随输入相位变</b>→既测大小又辨方向；②抑制不同相干扰与<b>零点残余电压</b>；③交流转直流，便于放大显示。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">交流电桥输出的是交流电压，其幅值反映被测量的大小，但普通交流电桥无法判断衔铁位移的方向，且存在零点残余电压、电源电压波动和温度变化引起的共模干扰。带相敏整流的交流电桥利用相敏检波器，使输出电压的极性随输入信号相位（即位移方向）改变，从而既能反映位移大小又能判别方向；同时相敏整流可抑制与参考电压不同相的干扰和零点残余电压，把交流输出转换为直流输出，便于后续放大、显示和记录，提高了测量的灵敏度和稳定性。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">三句话：「辨方向(极性) + 抑残余/干扰 + 交转直」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">核心是“幅值表大小，极性/相位辨方向”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第7章 压电传感器">
+            <div class="chapter-banner">
+                <h2>第7章 压电传感器</h2>
+                <span>正逆效应、材料、串并、放大器（5题）</span>
+            </div>
+    
+            <article class="qa-card" id="q-21" data-star="3" data-num="21">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#21</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">第7章·压电</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(21, this.checked)" id="chk-21" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是正压电效应和逆压电效应？压电传感器基于哪种效应工作？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>正压电效应</b>：电介质沿一定方向<b>受力变形</b>→内部极化→两表面产生异号电荷（撤力消失，电荷量与外力成正比）。</li><li><b>逆压电效应</b>：在极化方向<b>施加电场</b>→电介质产生变形（撤场恢复，又称电致伸缩）。</li><li><b>应用区分</b>：<b>压电传感器</b>（测力/压力/加速度）基于<b>正压电效应</b>；超声波发生器/压电驱动基于<b>逆压电效应</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">某些电介质沿一定方向受力变形时，内部产生极化，在两个相对表面上出现符号相反的电荷，外力去掉后恢复不带电状态，且电荷的极性与作用力方向有关、电荷量与外力成正比，这种现象称为正压电效应（压电效应）。反之，在电介质的极化方向上施加电场，电介质会产生变形，外电场撤除后变形消失，称为逆压电效应（电致伸缩效应）。压电式传感器（测力、压力、加速度等）基于正压电效应工作；逆压电效应则用于压电式超声波发生器和压电驱动器。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">口诀：「正效应：力生电（传感器）；逆效应：电生形（发生器）」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">问“基于哪种效应”时，答正压电效应，顺带一嘴逆压电用于发生器更稳妥。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-22" data-star="3" data-num="22">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#22</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">压电材料</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(22, this.checked)" id="chk-22" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">石英晶体和压电陶瓷的压电特性有何不同？压电陶瓷为什么要极化？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>特性对比</b>：①<b>石英晶体</b>（单晶各向异性）：<b>温稳性极好</b>、机械强度高、居里点 <b>573℃</b>，但压电系数低、价格贵；②<b>压电陶瓷</b>（多晶）：<b>压电系数大、灵敏度高</b>、易成形，但温稳性不如石英。</li><li><b>陶瓷极化原因</b>：未极化时内部<b>电畴杂乱分布</b>、极化互相抵消，宏观无压电性；必须施加强电场使电畴按方向排列并保持较大<b>剩余极化</b>，才具压电特性。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">石英晶体是单晶体，各向异性，按不同方向切割的晶体物理性质差别很大；其介电常数和压电系数的温度稳定性很好，常温下几乎不随温度变化，机械强度和绝缘性能好，居里点为 573 ℃，但压电系数较低、价格昂贵，多用于标准仪器和高精度传感器。压电陶瓷是人工制造的多晶体，未经极化时内部电畴杂乱分布、极化效应相互抵消，呈电中性、无压电性；必须在外电场作用下使电畴转向并按电场方向排列，达到饱和后撤去外电场，电畴取向基本保持不变（剩余极化强度大），材料才具有压电特性，因此必须经过极化处理。压电陶瓷压电系数大、灵敏度高、可做成任意形状，但温度稳定性和线性不如石英。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">石英记「单晶、稳、573℃、贵」；陶瓷记「多晶、灵、电畴杂乱需强电场极化留余极」。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">居里点 573℃ 和“电畴杂乱互相抵消→强电场定向排列”是核心得分词。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-23" data-star="3" data-num="23">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#23</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">压电串并联</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(23, this.checked)" id="chk-23" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">压电元件有哪两种连接方式？各有何特点？分别适用于什么场合？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>并联</b>（正接正、负接负）：<b>输出电荷翻倍</b> <code>q'=2q</code>，自身电容翻倍 <code>C'=2C</code>，电压不变；时间常数大→适于测<b>缓变信号</b>和<b>电荷输出</b>场合。</li><li><b>串联</b>（正接负）：电荷不变 <code>q'=q</code>，电容减半 <code>C'=C/2</code>，<b>输出电压翻倍</b> <code>U'=2U</code>→适于<b>电压输出</b>和<b>高输入阻抗</b>电路。</li><li><b>注意</b>：极性不可接反，否则输出抵消。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">压电元件有并联和串联两种连接方式。并联：两片压电片的正极与正极、负极与负极相连，输出电荷为单片的 2 倍（q′ = 2q），本身电容为 2 倍（C′ = 2C），输出电压不变（U′ = U），时间常数大，适用于测量缓慢变化的信号和以电荷作为输出量的场合。串联：一片的正极与另一片的负极相连，输出电荷与单片相同（q′ = q），电容为单片的一半（C′ = C/2），输出电压为 2 倍（U′ = 2U），适用于以电压作为输出信号、测量电路输入阻抗很高的场合。两者的目的都是提高传感器灵敏度，组合时须注意压电片的极性，接反会使输出相互抵消。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">口诀：「并联加电荷加电容（测缓变）；串联加电压减电容（接高阻）」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">串联电容是减半 C/2（别写成 2C），因为两电容串联总电容减小！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-24" data-star="3" data-num="24">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#24</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">压电前置级</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(24, this.checked)" id="chk-24" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">压电传感器的等效电路是什么？为什么必须接前置放大器？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>等效电路</b>：可等效为<b>电荷源 q 并联电容 Ca</b>（或电压源 <code>U=q/Ca</code> 串联 Ca）。</li><li><b>必接前置放大器原因</b>：压电传感器<b>内阻极高（>10⁹Ω）</b>、信号微弱；若直接接普通仪表，电荷会通过输入电阻迅速泄漏/分流导致严重衰减与失真。</li><li><b>前置级两大作用</b>：①<b>阻抗变换（高阻变低阻）</b>；②<b>放大微弱信号</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">压电传感器可等效为一个静电发生器：一方面可看作一个电荷源 q 与一个电容 Ca 并联，另一方面也可看作一个电压源 U = q/Ca 与电容 Ca 串联，实际使用时还要考虑电缆电容 Cc、前置放大器输入电阻 Ri 和输入电容 Ci 的影响。压电传感器本身内阻极高（可达 10⁹ Ω 以上）、输出信号很微弱，若直接接入一般测量电路，信号会被输入电阻分流而严重衰减，并且高输出阻抗无法与后续仪器匹配，因此必须接入前置放大器，其作用：一是把高输出阻抗变换为低输出阻抗，二是对微弱信号进行放大。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">痛点：「内阻太高(&gt;10⁹Ω)会漏电衰减」<br>两作用：「高变低(阻抗变换) + 放大信号」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">“高输出阻抗变换为低输出阻抗”是最容易丢的核心术语！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-25" data-star="3" data-num="25">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#25</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">两大放大器</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(25, this.checked)" id="chk-25" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">电压放大器与电荷放大器有何区别？各适用于什么场合？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>电压放大器</b>：输出正比于开路电压，受 <code>Ca、Cc、Ci</code> 影响，<b>更换/加长电缆需重新标定</b>；电路简单便宜，适于<b>短电缆、高频</b>场合。</li><li><b>电荷放大器</b>：输出正比于输入电荷（<code>Uo ≈ −q/Cf</code>），可忽略电缆电容 Cc 影响，<b>换电缆无需重校</b>；适于<b>长电缆、高精度、现场多变</b>场合。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">电压放大器的输出电压与传感器开路电压成正比，其灵敏度与传感器电容 Ca、电缆电容 Cc 和放大器输入电容 Ci 有关，电缆长度或型号改变时必须重新标定，线路简单、价格低，适用于电缆短、使用条件固定、被测信号频率较高的场合。电荷放大器的输出电压与输入电荷成正比，当开环增益足够大时，电缆电容的影响可忽略（Uo ≈ −q/Cf），更换或加长电缆无需重新校正，适用于电缆较长、现场条件多变、要求高精度测量的场合，但电路复杂、成本较高、需注意低频响应。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">核心对照表：<br>• 电压放：怕电缆(受Cc影响)、要重校、便宜短线<br>• 电荷放：不怕电缆(Uo≈−q/Cf)、免重校、长线高精度</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">记住电荷放大器关键公式 Uo ≈ −q/Cf（只与反馈电容 Cf 有关，与 Cc 无关）。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第8章 光电式传感器">
+            <div class="chapter-banner">
+                <h2>第8章 光电式传感器</h2>
+                <span>内外光电、光耦、莫尔条纹、光纤（5题）</span>
+            </div>
+    
+            <article class="qa-card" id="q-26" data-star="2" data-num="26">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#26</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">第8章·光电</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(26, this.checked)" id="chk-26" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是外光电效应和内光电效应？内光电效应又分为哪两种？各举一种器件。</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>外光电效应</b>：光照射使电子<b>逸出物体表面</b>（器件：<b>光电管、光电倍增管</b>）。</li><li><b>内光电效应</b>：光电子只在<b>内部运动不逸出</b>，分两种：①<b>光导效应</b>：光照使电阻减小（<b>光敏电阻</b>）；②<b>光生伏特效应</b>：光照产生电动势（<b>光电池、光敏二/三极管</b>）。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">外光电效应是指光照射到物体上，使物体中的电子逸出物体表面的现象，基于此的器件有光电管、光电倍增管。内光电效应是指物体受光照后产生的光电子只在物质内部运动、不逸出物体的现象，分为：①光导效应，光照使材料电导率增大、电阻减小，典型器件是光敏电阻；②光生伏特效应，光照使物体内部产生一定方向的电势（电动势），典型器件是光电池、光敏二极管和光敏三极管。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">「外逸出（管/倍增），内不逸：导阻减（敏阻）、伏生电（电池/二三极管）」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">别把光敏电阻归到光生伏特，光敏电阻是“光导效应”！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-27" data-star="1" data-num="27">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#27</span>
+                        <span class="star-badge star-1">⭐ 理解即可</span>
+                        <span class="tag-badge">光敏电阻</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(27, this.checked)" id="chk-27" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">光敏电阻的主要特性有哪些？为什么常用作光电开关？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>五大特性</b>：①<b>光照特性</b>（非线性）；②光谱特性；③伏安特性（线性无饱和）；④<b>频率特性（有惰性延迟）</b>；⑤温度特性。</li><li><b>常作光电开关原因</b>：光照呈<b>非线性</b>不宜精确线性测量，但<b>灵敏度高、结构简单、无极性、成本低</b>，适合亮/暗通开关控制与计数。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">光敏电阻基于光导效应工作，是纯电阻元件，主要特性有：①光照特性，光电流与光强呈非线性关系；②光谱特性，对不同波长入射光的相对灵敏度不同，响应范围可从紫外到红外；③伏安特性，线性且无饱和现象；④频率特性（惰性），光电流不能随光强变化立即响应，存在一定延迟；⑤温度特性，受温度影响较大。由于光照特性非线性，不宜作精确的线性测量，但其灵敏度高、结构简单、成本低、无极性，在自动控制中常用作光电开关（亮通/暗通）、计数和报警元件。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">特性记「光、谱、伏、频(惰)、温」<br>用途记：「光照非线性→不当尺子当开关」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">点明“光照非线性”与“频率有惰性（延迟）”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-28" data-star="2" data-num="28">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#28</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">光耦特点</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(28, this.checked)" id="chk-28" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">光电耦合器的工作原理和主要特点是什么？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>原理</b>：以光为媒介的<b>电—光—电</b>转换器件（发光二极管 + 透明绝缘隔离 + 光敏接收管）。</li><li><b>主要特点</b>：①输入输出<b>电气绝缘</b>（耐压高）；②信号<b>单向传输</b>无反馈；③<b>抗共模干扰和噪声能力强</b>；④响应快、无触点、寿命长。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">光电耦合器（光耦）是以光为媒介传输电信号的电—光—电转换器件，由发光源（发光二极管）和光电接收元件（光敏二极管、光敏三极管等）组成，二者装在同一密闭壳体内，用透明绝缘体隔离。输入端加电信号时发光二极管发光，光照射到接收元件上产生光电流并由输出端输出，从而实现以光为媒介的电信号传输。主要特点：①输入与输出之间电气绝缘，隔离电压高；②由于光的单向性，信号只能从输入端传向输出端，不会出现反馈，输出不影响输入；③能有效抑制干扰和噪声，抗共模干扰能力强；④响应速度快、无触点、寿命长，广泛用于隔离放大、电平转换和开关电路。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">光耦四绝招：「绝缘、单向、抗干扰、无触点寿命长」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">“电-光-电”转换和“单向传输无反馈”必写。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-29" data-star="3" data-num="29">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#29</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">光栅必考</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(29, this.checked)" id="chk-29" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是莫尔条纹？它有哪些特点？光栅测量位移的原理是什么？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>莫尔条纹</b>：两块等栅距光栅以<b>小夹角 θ</b> 叠合挡光形成的明暗条纹。</li><li><b>三大特点</b>：①<b>严格辨向</b>（移动方向与光栅位移严格对应）；②<b>位移放大</b>（<code>w = d/θ</code>，放大 1/θ 倍）；③<b>误差平均作用</b>（减小栅距局部误差，提高精度）。</li><li><b>测位移原理</b>：光栅每移 1 栅距 d，条纹移 1 个间距 w，产生 1 个脉冲；计数 N 得 <code>x = Nd</code>，<b>n 倍细分后 x = Nd/n</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">将栅距相同的两块光栅（主光栅与指示光栅）叠合，并使两者栅线保持一个很小的夹角 θ，由于挡光作用，在垂直于栅线的方向上形成明暗相间的条纹，称为莫尔条纹。其特点：①莫尔条纹的移动方向与光栅（工作台）的位移方向有严格的对应关系，可据此判别运动方向；②主光栅移动一个栅距 d，莫尔条纹正好移动一个条纹间距 w，且 w = d/θ（θ 以弧度计），θ 很小时 w 远大于 d，具有位移放大作用；③莫尔条纹由大量栅线共同形成，对栅距的局部误差和短周期误差有平均作用，可减小误差、提高测量精度。测量位移时，每移动一个栅距光电元件输出信号变化一个周期，经整形得到一个脉冲，脉冲数 N 与移过的栅距数一一对应，故位移 x = Nd；采用 n 倍细分后 x = Nd/n，分辨力提高到 d/n。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">莫尔三特性：「能辨向、可放大(w=d/θ)、能均差」<br>测位移：「移1d→移1w→出1脉冲；n细分除以n」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">必写公式 w = d/θ（θ为弧度）和 x = Nd/n。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-30" data-star="3" data-num="30">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#30</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">光纤重点</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(30, this.checked)" id="chk-30" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">光纤传光的原理是什么？什么是数值孔径？功能型与非功能型光纤传感器有何区别？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>传光原理</b>：光线由高折射率<b>纤芯（n1）</b>射向低折射率<b>包层（n2）</b>（<code>n1 > n2</code>），当入射角<b>大于临界角</b>时不断发生<b>全反射</b>沿轴向传播。</li><li><b>数值孔径</b>：<code>NA = sinΦc = √(n1² − n2²)</code>，表征光纤<b>集光能力</b>（仅张角 2Φc 内光线能传播）。</li><li><b>两类区别</b>：①<b>功能型（FF）</b>：光纤既传光<b>又作敏感元件</b>；②<b>非功能型（NF）</b>：光纤<b>只传光</b>，需另配敏感元件。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">光纤由折射率较大的纤芯和折射率较小的包层构成。当光线以较小入射角由光密介质（纤芯）射向光疏介质（包层）时，若入射角大于临界角，光线就不再折射而全部反射回纤芯，即发生全反射；光线在纤芯与包层界面处不断发生全反射而沿光纤轴向传播。产生全反射的条件是 n1 &gt; n2 且入射角大于临界角。能在光纤内产生全反射的端面入射角的最大允许值 Φc 称为临界入射角，其正弦值 NA = sinΦc = √(n1² − n2²) 称为数值孔径，是衡量光纤集光性能的主要参数，只有处于 2Φc 张角内的光才能被光纤接收和传播。按光纤是否作为敏感元件分为：功能型（FF 型），光纤本身既传光又作为敏感元件，被测量直接改变光纤的相位、强度等特性；非功能型（NF 型），光纤只起传光作用，需另加敏感元件才能组成传感器。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">全反射两条件：「n1&gt;n2 + 入射角&gt;临界角」<br>功能=既传又敏；非功能=只当传光导线。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">记住 NA = √(n1²−n2²) 和“表征集光能力”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第9章 霍尔式传感器">
+            <div class="chapter-banner">
+                <h2>第9章 霍尔式传感器</h2>
+                <span>霍尔效应、电极材料、不等位与温补（5题）</span>
+            </div>
+    
+            <article class="qa-card" id="q-31" data-star="3" data-num="31">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#31</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">第9章·霍尔</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(31, this.checked)" id="chk-31" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是霍尔效应？霍尔电动势与哪些因素有关？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>霍尔效应</b>：半导体薄片通<b>控制电流 I</b>，并在垂直方向加<b>磁场 B</b>，载流子受<b>洛伦兹力</b>偏转积累，在垂直于 I 和 B 的两侧面产生电动势。</li><li><b>影响因素与公式</b>：<code>UH = KH·I·B = (RH/d)·I·B</code>（与 I、B 成正比，与厚度 d 成反比；若 B 与法线成 α 角，则乘 <code>cosα</code>）。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">将半导体薄片置于磁场中，在其两端通以控制电流 I，并在薄片垂直方向施加磁感应强度为 B 的磁场，则载流子在洛伦兹力作用下向一侧偏转、积累，形成横向电场；当电场力与洛伦兹力平衡时，在垂直于电流和磁场的方向上（霍尔输出端之间）产生稳定的电动势，这种现象称为霍尔效应，该电动势称为霍尔电动势。其表达式为 UH = KH·I·B（B 垂直于元件平面时），KH = RH/d 称为霍尔元件的灵敏度，RH 为霍尔系数，d 为元件厚度。可见 UH 与控制电流 I、磁感应强度 B 成正比，与元件厚度 d 成反比；当 B 与元件法线成 α 角时 UH = KH·I·B·cosα。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">机理：「I + B → 洛伦兹力偏转 → 垂直出 UH」<br>公式：UH = KH·I·B·cosα（KH=RH/d，薄片越薄越灵敏）</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">别漏掉“洛伦兹力偏转”和角度因子 cosα。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-32" data-star="2" data-num="32">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#32</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">霍尔结构材料</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(32, this.checked)" id="chk-32" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">霍尔元件由哪几部分组成？常用材料有哪些？各有何特点？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>结构</b>：由霍尔片、引线（<b>短边中间焊控制电流极</b>，<b>长边两端焊霍尔电动势极</b>）和壳体组成。</li><li><b>常用材料对比</b>：N型硅、锗(Ge)、锑化铟(InSb)、砷化铟(InAs)。<b>InSb</b> 输出最大但温漂大；<b>Ge</b> 输出小但线性与温稳性好；<b>InAs</b> 温漂小、线性好，综合性能优良。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">霍尔元件由霍尔片、引线和壳体组成。在霍尔片短边的中间以点状焊上两根控制电流引线，称为控制电流极；在长边两端面焊上两根霍尔输出引线，称为霍尔电动势极。常用材料为 N 型硅、锗、锑化铟和砷化铟等半导体单晶：锑化铟输出较大（霍尔系数大），但受温度影响也大；锗输出虽小，但温度性能和线性度较好；砷化铟输出不如锑化铟大，但受温度影响较小、线性度较好，因此受到普遍重视。此外还有砷化镓等材料，常用于制作霍尔集成元件。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">焊脚口诀：「短控长霍」（短边中间控制极，长边两端霍尔极）<br>材料记：「锑高易漂，锗稳量小，砷综合好」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">短边/长边焊哪类电极是填空+简答双料考点！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-33" data-star="3" data-num="33">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#33</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">不等位电动势</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(33, this.checked)" id="chk-33" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">什么是霍尔元件的不等位电动势？产生的原因是什么？如何补偿？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>定义</b>：磁场 <b>B = 0</b> 且通额定控制电流时，霍尔电极间仍存在的电动势（零位误差）。</li><li><b>原因</b>：主要是两霍尔电极安装<b>位置不对称（不在同一等位面）</b>，及材料不均、几何尺寸误差。</li><li><b>补偿</b>：测出不等位电动势极性后，在控制电流端外接<b>电位器分压</b>，向霍尔输出回路串入一个<b>大小相等、方向相反</b>的补偿电压抵消。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">在磁场强度为零时，通以规定的控制电流，霍尔电极之间仍存在的电动势称为不等位电动势（零位误差）。产生原因主要是两个霍尔电极的安装位置不对称、不在同一等位面上；此外霍尔片材质不均匀、几何尺寸不一致、电极接触不良等也会引起。补偿方法：先测定电极偏离等位面的方向、判断不等位电动势的极性，然后在控制电流两端外接补偿电阻（电位器）进行分压，把补偿电压串入霍尔输出回路，使其与不等位电动势大小相等、方向相反，从而抵消为零。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">「B=0 仍有电」→「电极不在同一等位面」→「电位器分压串入反向电压抵消」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">必须强调“不在同一等位面上”和“大小相等、方向相反抵消”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-34" data-star="2" data-num="34">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#34</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">模板④·温补</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(34, this.checked)" id="chk-34" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">霍尔元件的温度误差如何补偿？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>补偿原因</b>：霍尔系数与输入/输出电阻均随温度变化（产生零漂和灵敏度漂移）。</li><li><b>常用方法</b>：①<b>恒压源输入端串联电阻</b>分压（升温时控制电流适当增大，抵消灵敏度下降）；②<b>恒流源输入端并联电阻</b>分流；③选取<b>合适负载电阻</b>；④加<b>热敏电阻/二极管</b>补偿网络，或改用内置补偿的<b>霍尔集成元件</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">霍尔元件的霍尔系数、输入电阻和输出电阻都随温度变化，从而引起灵敏度漂移和零点漂移。常用补偿方法：①采用恒压源并在输入回路串联电阻，利用电阻分压使控制电流随温度升高而适当增大，抵消灵敏度的下降；②采用恒流源并在输入回路并联电阻（分流），使控制电流基本恒定；③选取合适的负载电阻，使输出电阻随温度的变化得到补偿；④采用补偿元件（如热敏电阻、二极管等）组成补偿网络，或选用温度系数小的材料；⑤采用霍尔集成元件，内部已集成稳压、放大和温度补偿电路。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">电源搭配口诀：「恒压串、恒流并」（恒压源串联电阻，恒流源并联电阻）+ 合适负载 + 热敏/集成。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">“恒压串、恒流并”千万不能记反！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-35" data-star="2" data-num="35">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#35</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">霍尔应用</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(35, this.checked)" id="chk-35" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">霍尔式位移、转速和压力传感器的工作原理是什么？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>位移</b>：霍尔元件在<b>梯度磁场</b>中移动，输出 UH 随位置 B 呈线性变化。</li><li><b>转速</b>：转轴装<b>齿盘</b>改变磁路磁阻→霍尔输出周期脉冲→由 <code>f = nz/60</code> 求转速 n。</li><li><b>压力</b>：<b>弹性元件</b>（膜盒/弹簧管）把压力→转为位移，带动霍尔在梯度磁场中移动输出 UH。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">霍尔式位移传感器：霍尔元件在梯度磁场中移动，不同位置的磁感应强度不同，输出霍尔电动势随位移改变，从而实现位移测量（可直接输出与位移成正比的电压）。霍尔式转速传感器：在转轴上安装齿盘（或开槽），线性霍尔器件与磁路靠近齿盘，齿的转动使磁路磁阻随气隙周期性变化，霍尔器件输出周期性脉冲信号，经滤波放大后得到每秒脉冲数 m，由 f = nz/60 可求出转速 n。霍尔式压力传感器：由弹性元件（膜盒、弹簧管）将被测压力转换成位移，霍尔元件固定在弹性元件自由端上，随弹性元件在梯度磁场中移动，输出与压力成正比的霍尔电动势。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">套用模板①：<br>• 位移/压力靠「梯度磁场」<br>• 转速靠「齿盘改磁阻出脉冲 f=nz/60」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">梯度磁场和转速公式 f = nz/60 是核心采分点。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+        <section class="chapter-block" data-chapter="第10章 辐射与波式传感器">
+            <div class="chapter-banner">
+                <h2>第10章 辐射与波式传感器</h2>
+                <span>超声波、核辐射与红外微波（5题）</span>
+            </div>
+    
+            <article class="qa-card" id="q-36" data-star="2" data-num="36">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#36</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">第10章·超声</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(36, this.checked)" id="chk-36" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">超声波有哪些物理性质？为什么工业测量中多采用纵波？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>物理性质</b>：①有<b>纵波、横波、表面波</b>三种波型；②界面处发生<b>反射、折射与波型转换</b>；③随<b>频率越高衰减越快</b>；④<b>声速受温度影响大</b>。</li><li><b>多用纵波原因</b>：纵波能在<b>固、液、气三态</b>中传播，且质点振动与传播方向一致，<b>最易激发与接收</b>。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">超声波是频率高于 20 kHz 的机械波，其主要物理性质包括：①波型，有纵波、横波和表面波，传播速度取决于介质的弹性常数和密度；②反射与折射，超声波在两个质界面上会发生反射和折射，这是回波测距、探伤的基础；③波型转换，在界面处纵波与横波可相互转换；④衰减，超声波在介质中传播时因吸收和散射而衰减，频率越高衰减越快；⑤声速受温度影响较大，使用时需进行温度补偿。工业测量中多采用纵波，因为纵波可在固体、液体和气体中传播，传播方向与质点振动方向一致，易于发射和接收，且激发和接收最简单。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">性质四词：「波型、反折转、高频衰减快、声速看温度」<br>纵波优势：「三态皆通 + 易发易收」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">记得补充“频率越高衰减越快”和“可在固液气三态传播”。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-37" data-star="2" data-num="37">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#37</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">超声探头</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(37, this.checked)" id="chk-37" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">压电式超声波传感器的工作原理是什么？发射探头与接收探头有何不同？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>发射探头</b>：利用<b>逆压电效应</b>，高频交变电压驱动压电晶片产生机械振动（外加频率等于固有频率时<b>共振</b>，发射最强）。</li><li><b>接收探头</b>：利用<b>正压电效应</b>，超声波压迫晶片变形产生交变电荷。</li><li><b>区别</b>：发射要求<b>效率高、频带宽</b>；接收要求<b>灵敏度高、噪声小</b>（实际常收发一体）。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">压电式超声波传感器利用压电材料的压电效应工作。发射探头（发生器）利用逆压电效应：在高频交变电压作用下压电晶片产生高频机械振动，向介质发射超声波；当外加电压频率等于晶片的固有频率时产生共振，发射的超声波最强。接收探头（接收器）利用正压电效应：超声波作用到压电晶片上使其伸缩变形，在晶片两表面产生极性相反的电荷，经放大后送入测量电路显示或记录。二者结构相似，但发射探头要求发射效率高、频带宽，接收探头要求灵敏度高、噪声小，实际中常采用收发一体的探头（兼作发射与接收）。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">再现 #21 口诀：「发射用逆（电变声），接收用正（声变电）」<br>发射看效率带宽，接收看灵敏低噪。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">记住“共振时发射最强”和两者的性能要求差异。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-38" data-star="3" data-num="38">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#38</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">超声测厚探伤</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(38, this.checked)" id="chk-38" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">超声波测厚与超声波探伤（穿透法、反射法）的原理是什么？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>测厚（脉冲回波法）</b>：测脉冲往返时间 Δt，由已知声速 v 得厚度 <code>d = vΔt/2</code>。</li><li><b>探伤两法</b>：①<b>穿透法</b>：发/收探头分置工件<b>两侧</b>，有缺陷时透射接收能量/幅度减小；②<b>反射法</b>：单探头兼收发，通过<b>缺陷回波与底面回波</b>的位置和幅度判断缺陷位置与大小。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">超声波测厚采用脉冲回波法：探头向工件发射脉冲超声波，声波传到工件另一表面后反射回来被同一探头接收，测出往返时间 Δt，已知声速 v 即可求出厚度 d = vΔt/2。超声波探伤分两类：①穿透法，发射探头与接收探头分置工件两侧，根据超声波穿透工件后能量（幅度）的变化判断内部质量，有缺陷时接收能量减小；②反射法（脉冲回波法），同一探头兼作发射与接收，根据缺陷回波和底面回波的位置、幅度判断缺陷的有无和位置，可检测裂纹、气孔、夹渣等，并配合材料学评价工件寿命。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">测厚记「d = vΔt/2」；<br>穿透「双探头在两侧，看透射减小」；反射「单探头同一侧，看缺陷回波」。</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">测厚是往返时间 Δt，公式必须除以 2！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-39" data-star="3" data-num="39">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#39</span>
+                        <span class="star-badge star-3">⭐⭐⭐ 高频必背</span>
+                        <span class="tag-badge">核辐射防护</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(39, this.checked)" id="chk-39" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">核辐射与物质相互作用有哪些形式？射线防护有哪几种方法？</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>与物质相互作用</b>：<b>电离、吸收</b>（强度按指数规律衰减 <code>I = I0·e^(−μd)</code>）、<b>反射与散射</b>。</li><li><b>射线防护三法</b>：①<b>屏蔽防护</b>（射线源与人之间加铅/混凝土）；②<b>距离防护</b>（拉大距离，剂量率按距离平方反比减小）；③<b>时间防护</b>（缩短受照射时间）。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">核辐射与物质的相互作用主要有电离、吸收和反射：射线使物质原子电离，能量被物质吸收而强度按指数规律衰减（I = I0e^(−μd)），并在界面处发生反射和散射。射线防护有三种方法：①屏蔽防护，在射线源与人体之间放置能有效吸收射线的屏蔽材料（如铅、混凝土）；②距离防护，增大射线源与人体之间的距离，剂量率随距离平方反比减小；③时间防护，尽量减少人体受照射的时间。其原则是使工作人员接受的剂量控制在国家规定的最大容许剂量以下。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">作用：「电离、指数吸收、反散射」<br>防护口诀：「穿铅衣(屏蔽)、站远点(距离)、少待会(时间)」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">吸收按“指数规律”衰减，距离防护是“平方反比”减小。</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        
+            <article class="qa-card" id="q-40" data-star="2" data-num="40">
+                <div class="qa-head">
+                    <div class="qa-title-row">
+                        <span class="q-badge">#40</span>
+                        <span class="star-badge star-2">⭐⭐ 常考重点</span>
+                        <span class="tag-badge">红外与微波</span>
+                    </div>
+                    <label class="done-check" title="勾选表示已背熟">
+                        <input type="checkbox" onchange="toggleMastered(40, this.checked)" id="chk-40" />
+                        <span>已背熟</span>
+                    </label>
+                </div>
+                <div class="q-stem">红外传感器和微波传感器的工作原理是什么？各举一例应用。</div>
+                <div class="two-col">
+                    <div class="col-ans">
+                        <div class="col-label">🎯 极简踩分答案（写全加粗词即拿分）</div>
+                        <ul class="ans-list"><li><b>红外传感器</b>：温度 <b>> 0 K</b> 的物体均向外辐射红外线（温度越高辐射越强），或利用介质对红外线的选择性吸收，经红外探测器转为电信号。<b>应用</b>：红外测温仪、热成像仪、气体分析。</li><li><b>微波传感器</b>：天线发射微波，经被测物反射或吸收遮断后功率变化，接收后转为电信号；分<b>反射式</b>和<b>遮断式</b>。<b>应用</b>：微波液位计、物位开关。</li></ul>
+                        <button type="button" class="toggle-orig-btn" onclick="toggleOrig(this)">查看原版完整答案对比</button>
+                        <div class="orig-ans">红外传感器：任何温度高于绝对零度的物体都在不断向外辐射红外线，温度越高辐射越强，红外探测器把接收到的红外辐射转换成电信号，从而实现对温度、成分等的测量；红外在介质中传播时会被选择性吸收，可用于气体成分分析。红外传感器由光学系统、探测器、信号调理电路和显示单元组成，例如红外测温仪（热释电红外传感器用于人体检测、红外热成像仪用于设备故障诊断）。微波传感器：发射天线发出微波，遇到被测物体时被吸收或反射，使微波功率发生变化，接收天线接收后转换为低频电信号，经处理后显示被测量；分为反射式（测位置、位移、液位）和遮断式（测物位、厚度、含水量）。例如微波液位计、微波物位开关。</div>
+                    </div>
+                    <aside class="col-note">
+                        <div class="note-box mnem-box">
+                            <div class="note-title">💡 旁注 · 记忆方法与口诀</div>
+                            <div class="note-body">红外：「热辐射/选择吸收（测温/热成像）」<br>微波：「发射→反射/遮断功率变（液位/物位）」</div>
+                        </div>
+                        <div class="note-box pit-box">
+                            <div class="note-title">⚠️ 易错避坑提醒</div>
+                            <div class="note-body">两问都要记得各举 1 个具体应用例子！</div>
+                        </div>
+                    </aside>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+
+<script>
+    const STORE_KEY = 'sensorShortCheatsheetMastered_v1';
+    let currentFilter = 'all';
+    let masteredSet = new Set();
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+        if (Array.isArray(saved)) masteredSet = new Set(saved);
+    } catch (e) {}
+
+    function saveMastered() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify([...masteredSet])); } catch (e) {}
+    }
+
+    function syncUI() {
+        document.querySelectorAll('.qa-card').forEach(card => {
+            const num = parseInt(card.dataset.num, 10);
+            const done = masteredSet.has(num);
+            card.classList.toggle('is-done', done);
+            const chk = document.getElementById('chk-' + num);
+            if (chk) chk.checked = done;
+        });
+        document.getElementById('progressStat').textContent = `已背熟：${masteredSet.size} / 40 题`;
+    }
+
+    function toggleMastered(num, checked) {
+        if (checked) masteredSet.add(num);
+        else masteredSet.delete(num);
+        saveMastered();
+        syncUI();
+        applyFilters();
+    }
+
+    function toggleOrig(btn) {
+        const box = btn.nextElementSibling;
+        box.classList.toggle('show');
+        btn.textContent = box.classList.contains('show') ? '收起原版完整答案' : '查看原版完整答案对比';
+    }
+
+    function toggleBlind() {
+        document.body.classList.toggle('blind-mode');
+        const btn = document.getElementById('blindBtn');
+        const active = document.body.classList.contains('blind-mode');
+        btn.classList.toggle('active', active);
+        btn.textContent = active ? '👁️ 显示全部答案' : '🙈 遮住答案自测（看右栏口诀回忆）';
+        document.querySelectorAll('.col-ans').forEach(el => el.classList.remove('revealed'));
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!document.body.classList.contains('blind-mode')) return;
+        const ansCol = e.target.closest('.col-ans');
+        if (ansCol && !e.target.closest('.toggle-orig-btn')) {
+            ansCol.classList.toggle('revealed');
+        }
+    });
+
+    function setFilter(mode, btn) {
+        currentFilter = mode;
+        document.querySelectorAll('.toolbar .tool-btn').forEach(b => {
+            if (b.id !== 'blindBtn' && !b.classList.contains('print-btn')) b.classList.remove('active');
+        });
+        btn.classList.add('active');
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const kw = document.getElementById('kwInput').value.trim().toLowerCase();
+        document.querySelectorAll('.chapter-block').forEach(sec => {
+            let visibleInSec = 0;
+            sec.querySelectorAll('.qa-card').forEach(card => {
+                const star = parseInt(card.dataset.star, 10);
+                const num = parseInt(card.dataset.num, 10);
+                let show = true;
+                if (currentFilter === 'high' && star < 3) show = false;
+                if (currentFilter === 'unmastered' && masteredSet.has(num)) show = false;
+                if (kw && !card.textContent.toLowerCase().includes(kw)) show = false;
+                card.style.display = show ? 'block' : 'none';
+                if (show) visibleInSec++;
+            });
+            sec.style.display = visibleInSec > 0 ? 'block' : 'none';
+        });
+    }
+
+    syncUI();
+</script>
+</body>
+</html>
